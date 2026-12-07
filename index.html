@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>포쾌 키우기</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta property="og:title" content="포쾌 키우기">
+<meta property="og:description" content="수련비 0냥 포쾌 연우혁, 5일 안에 100냥을 모아라! 대환국의 명포쾌 육성 미니게임">
+<meta name="claude:search" content="포쾌 키우기: 대환국의 명포쾌 세계관의 다마고치형 육성 게임. 수련비가 0냥인 포쾌 연우혁을 5일 동안 돌보며 아부 대사 고르기, 서류 결재, 몰래 졸기, 시장 뇌물·도둑 찾기, 국밥 메뉴, 고양이 쓰다듬기 미니게임으로 체력·포만감·멘탈·호감도를 관리하고 100냥을 모으는 게임입니다. 돌발 이벤트, 특수 엔딩, 엔딩 도감, 업무 평가서가 있습니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 귀엽고 짠한 모바일 게임, 전시장 키오스크용
+   IDEA: 최종본 seq3 '대환국의 명포쾌' 게임 화면을 실제로 플레이하는 다마고치 (v2: 미니게임·이벤트·도감)
+   PICTURE: 원본 게임 장면 영상이 화면 중심, 그 위 HUD와 대사창
+   COLOUR and TYPE: 밤하늘 남색 하우징, 금색 테두리, 청록 체력바, 붉은 복주머니 / Jua + Gowun Dodum
+   LAYOUT: 상단 HUD → 장면 → 상태바 → 행동 버튼 6개, 600px 이하에서 버튼 2열. 미니게임·선택지는 장면 위 오버레이 */
+:root{color-scheme:dark;--navy:#24264a;--navy2:#33356a;--deep:#14152c;--gold:#e8c06a;--gold2:#a8803a;--teal:#4fd1b0;--red:#d8463a;--ink:#fff8ea;--muted:#c9c3e6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#3b3d7a 0%,var(--deep) 60%) fixed,var(--deep);color:var(--ink);font:16px/1.5 "Gowun Dodum",system-ui,sans-serif;overflow-x:clip;display:flex;justify-content:center}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.j{font-family:Jua,"Gowun Dodum",sans-serif;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{width:min(1120px,100%);padding:12px clamp(8px,2vw,20px) 24px}
+.machine{background:linear-gradient(#2e3060,#1d1f40);border:3px solid var(--gold2);border-radius:22px;box-shadow:0 0 0 2px #0008,0 18px 50px #0009,inset 0 1px 0 #fff3;overflow:hidden}
+.hud{display:flex;align-items:center;gap:clamp(6px,1.4vw,16px);padding:8px clamp(8px,1.6vw,18px);background:var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='60'%3E%3Cpath d='M10 40c0-8 10-12 16-6 3-10 18-10 20 0 8-3 14 4 10 10H14c-3 0-4-2-4-4z' fill='%23ffffff' opacity='.05'/%3E%3C/svg%3E")}
+.face{position:relative;width:clamp(44px,7vw,64px);aspect-ratio:1;border-radius:50%;background:url(a/face.png) center/cover;border:3px solid var(--gold);flex:none;box-shadow:0 2px 0 #0006;transition:filter .4s}
+.face::after{content:attr(data-b);position:absolute;right:-8px;bottom:-6px;font-size:clamp(16px,2.4vw,22px);line-height:1;filter:drop-shadow(0 1px 0 #0008)}
+.face.f-tired{filter:brightness(.78) saturate(.7)}
+.face.f-hungry{filter:sepia(.25)}
+.face.f-broken{filter:grayscale(.85) brightness(.85)}
+.face.f-nervous{animation:trem .25s infinite}
+.face.f-happy{box-shadow:0 0 0 2px #fff6,0 0 16px #ffd76a}
+@keyframes trem{50%{transform:translateX(1px)}}
+.hp{flex:1 1 150px;display:flex;align-items:center;gap:6px;max-width:260px}
+.bolt{color:var(--teal);font-size:22px;line-height:1;text-shadow:0 0 6px #4fd1b088}
+.bar{flex:1;height:16px;border-radius:9px;background:#11122a;border:2px solid #5a5c94;overflow:hidden}
+.bar i{display:block;height:100%;width:50%;background:linear-gradient(#7ff0d2,var(--teal));transition:width .5s}
+.hp.low .bar{border-color:var(--red);animation:blink .8s infinite}
+.scroll{flex:0 1 230px;margin-inline:auto;text-align:center;padding:4px 14px;border-radius:6px;background:linear-gradient(#f6e7c4,#e2cc98);color:#5a3a16;border-inline:6px solid #8a5a26;font-size:clamp(14px,1.9vw,19px);white-space:nowrap;box-shadow:0 2px 0 #0005}
+.coin{display:flex;align-items:center;gap:6px;background:#11122a;border:2px solid #5a5c94;border-radius:20px;padding:2px 12px 2px 4px;flex:none;transition:box-shadow .4s}
+.coin.rich{border-color:var(--gold);box-shadow:0 0 14px #ffd76a99}
+.coin img{height:28px}
+.coin b{font-size:20px;min-width:2.4em;text-align:right;font-variant-numeric:tabular-nums}
+.pouch{height:clamp(36px,5vw,46px);flex:none;filter:drop-shadow(0 2px 0 #0007)}
+.goal{font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.gstrip{height:7px;background:#11122a;border-bottom:3px solid var(--gold2)}
+.gstrip i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a8803a,#ffe27a);transition:width .6s}
+.gstrip.done i{background:linear-gradient(90deg,#ffe27a,#fff,#ffe27a)}
+.rankb{flex:none;padding:2px 10px;border-radius:12px;border:2px solid var(--gold);background:linear-gradient(#5d4b9e,#3d2f78);color:#ffe27a;font-size:clamp(13px,1.6vw,16px);white-space:nowrap}
+.rankb.up{animation:rkup .9s}
+@keyframes rkup{30%{transform:scale(1.25);box-shadow:0 0 18px #ffd76a}}
+@media(max-width:600px){.goal,.pouch,.rankb{display:none}.scroll{padding:3px 8px}}
+</style>
+<div class="wrap">
+<div class="machine" id="machine">
+<header class="hud">
+  <div class="face" id="face" role="img" aria-label="연우혁" data-b=""></div>
+  <div class="hp" id="hpBox"><span class="bolt">⚡</span><div class="bar" title="체력"><i id="hpBar"></i></div></div>
+  <div class="scroll j" id="clock">대환국의 명포쾌</div>
+  <span class="rankb j" id="rankb" title="현재 직급">수습 포쾌</span>
+  <div class="coin" id="coin"><img src="a/ingot.png" alt="은자"><b class="j" id="money">0</b></div>
+  <img class="pouch" src="a/pouch.png" alt="">
+  <span class="goal" id="goalTx">목표 100냥 · 0%</span>
+</header>
+<div class="gstrip" id="gstrip" title="목표 100냥 달성도"><i id="ggBar"></i></div>
+
+<style>
+.stage{position:relative}
+.scene{position:relative;aspect-ratio:1280/594;background:#000;border-bottom:3px solid var(--gold2);overflow:hidden}
+.scene>video,.scene>img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter .5s}
+.scene.gloom>video,.scene.gloom>img.bg{filter:saturate(.35) brightness(.8)}
+.scene::after{content:"";position:absolute;inset:6px;border:2px solid #e8c06a99;border-radius:4px;pointer-events:none}
+.say{position:absolute;left:3%;right:3%;bottom:4%;background:#fffaf0ee;color:#3a2a4a;border:3px solid #6b5aa8;border-radius:14px;padding:10px 16px 10px;font-size:clamp(14px,2vw,19px);line-height:1.45;box-shadow:0 4px 0 #0005;min-height:3.2em}
+.say .nm{position:absolute;top:-16px;left:14px;background:#6b5aa8;color:#fff;border-radius:10px;padding:0 12px;font-size:15px}
+.float{position:absolute;font-size:clamp(20px,3.4vw,34px);color:#fff;-webkit-text-stroke:1.5px #3a2252;paint-order:stroke;text-shadow:0 3px 0 #3a2252;animation:up 1.6s ease-out forwards;pointer-events:none;white-space:nowrap;z-index:4}
+.float.bad{color:#ff8b7a}.float.good{color:#ffe27a}
+@keyframes up{0%{transform:translate(-50%,10px) scale(.6);opacity:0}15%{transform:translate(-50%,0) scale(1.1);opacity:1}100%{transform:translate(-50%,-70px) scale(1);opacity:0}}
+.shake{animation:shk .4s}
+@keyframes shk{20%{transform:translate(-6px,2px)}40%{transform:translate(6px,-2px)}60%{transform:translate(-4px,0)}80%{transform:translate(3px,1px)}}
+.title{position:absolute;inset:0;z-index:5;background:#000 url(a/office.jpg) center/cover;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}
+.tbg{position:absolute;inset:0;z-index:0;overflow:hidden}
+.tl{position:absolute;inset:0;opacity:0;transition:opacity .6s}
+.tl.on{opacity:1}
+.tl>video,.tl>img{display:block;width:100%;height:100%;object-fit:cover;object-position:62% center;transform:scale(1.02);transition:transform 3.5s linear}
+.tl.on>video,.tl.on>img{transform:scale(1.07)}
+.title::before{z-index:1}
+.tcap{position:absolute;right:14px;bottom:12px;z-index:2;background:#14152ccc;border:1px solid #e8c06a99;color:#fff8ea;border-radius:14px;padding:2px 12px;font-size:13px;white-space:nowrap}
+.tcap.end{border-color:var(--gold);color:#ffe27a;box-shadow:0 0 12px #ffd76a66}
+.tdots{position:absolute;right:14px;top:12px;z-index:2;display:flex;gap:6px;padding:5px 9px;border-radius:12px;background:#14152c99}
+.tdots i{width:8px;height:8px;border-radius:50%;background:#ffffff55}
+.tdots i.e{background:#e8c06a77}.tdots i.on{background:#fff;box-shadow:0 0 6px #fff}.tdots i.e.on{background:#ffe27a;box-shadow:0 0 8px #ffd76a}
+.tunlock{margin:0;font-size:12px;color:#e8c06a;text-shadow:0 1px 2px #000}
+.title::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#14152cb8 0%,#14152c00 30%),linear-gradient(0deg,#14152ce8 0%,#14152c99 22%,#14152c00 46%)}
+.title[hidden]{display:none}
+.tlogo{position:absolute;top:clamp(10px,2.2vw,24px);left:0;right:0;z-index:2;text-align:center;pointer-events:none}
+.tmenu{position:relative;z-index:2;width:min(420px,78%);margin-bottom:clamp(10px,2.2vw,24px);display:flex;flex-direction:column;align-items:stretch;gap:clamp(6px,1vw,10px);text-align:center}
+.logo{font-size:clamp(30px,5.2vw,60px);line-height:1.02;color:#ffe27a;-webkit-text-stroke:2px #3a2252;paint-order:stroke;text-shadow:0 4px 0 #3a2252,0 0 26px #ffd76a66;white-space:nowrap}
+.logo small{display:block;font-size:.3em;color:#fff8ea;-webkit-text-stroke:0;text-shadow:0 1px 2px #000;letter-spacing:.08em;margin-bottom:2px}
+.tag{margin:0;font-size:clamp(13px,1.6vw,17px);color:#fff8ea;text-shadow:0 1px 2px #000}
+.tb{min-height:44px;border-radius:24px;border:2px solid var(--gold);background:#24264ae6;color:#fff;font-size:clamp(15px,1.8vw,18px);padding:4px 12px}
+.tb:hover{background:#33356a}
+.tb.main{min-height:clamp(48px,5.6vw,60px);font-size:clamp(20px,2.6vw,26px);border:3px solid #8a6424;background:linear-gradient(#ffe9a8,#e6b65a);color:#4a2c08;box-shadow:0 4px 0 #6b4a14,inset 0 2px 0 #fff8;animation:pulse 1.6s ease-in-out infinite}
+.tsub{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.trec{margin:0;font-size:13px;color:var(--muted);text-shadow:0 1px 2px #000}
+@keyframes pulse{50%{transform:scale(1.035)}}
+@media(max-width:600px){
+  .stage.titling .scene{aspect-ratio:3/4}
+  .tl>video,.tl>img{object-position:58% center}
+  .tlogo{top:34px}
+  .tcap{bottom:auto;top:9px;right:auto;left:12px}
+  .tdots{top:9px;right:12px}
+  .tmenu{width:auto;flex:1;margin:0 16px 16px}
+  .logo{font-size:44px}
+}
+@keyframes blink{50%{opacity:.25}}
+.over{position:absolute;inset:0;z-index:9;display:none;place-items:center;background:#0a0a1e99}
+.over.on{display:grid}
+.dlg{width:min(420px,86%);background:linear-gradient(#efe7ff,#cdbaf3);color:#2b2346;border:2px solid #8d78c9;border-radius:8px;box-shadow:0 10px 30px #000a}
+.dlg h3{margin:0;font:600 13px system-ui,sans-serif;background:linear-gradient(#7c68bd,#5d4b9e);color:#fff;padding:5px 10px;border-radius:6px 6px 0 0}
+.dlg .bd{display:flex;gap:12px;align-items:center;padding:14px 16px 6px}
+.dlg .warn{font-size:34px;line-height:1}
+.dlg p{margin:0;font-size:15px}.dlg p b{display:block;font-size:17px}
+.dlg .bt{display:flex;justify-content:center;gap:16px;padding:10px 0 14px}
+.dlg .bt button{min-width:90px;min-height:40px;border:1px solid #8d78c9;border-radius:4px;background:linear-gradient(#fff,#e4dcf7)}
+
+</style>
+<div class="stage" id="stage">
+<div class="scene" id="scene">
+  <img class="bg" id="still" src="a/office.jpg" alt="야근 중인 연우혁의 집무실">
+  <video id="vid" muted playsinline preload="auto" hidden></video>
+  <button class="petspr" id="petspr" aria-label="동행 펫 (펫 상점 열기)" hidden><span id="petIc">🐈</span><i id="petHt"></i></button>
+  <div class="say" id="say"><span class="nm j">연우혁</span><span id="line">수련비가… 0냥이다.</span></div>
+  <div class="title" id="title">
+    <div class="tbg" aria-hidden="true"><div class="tl" id="tl0"></div><div class="tl" id="tl1"></div></div>
+    <div class="tdots" id="tdots" aria-hidden="true"></div>
+    <div class="tcap j" id="tcap"></div>
+    <div class="tlogo">
+      <div class="logo j"><small>대환국의 명포쾌</small>포쾌 키우기</div>
+      <p class="tag">수련비 0냥 포쾌 연우혁, 5일 안에 100냥을 모아라!</p>
+    </div>
+    <div class="tmenu">
+      <button class="tb main j" id="tstart">▶ 게임 시작</button>
+      <div class="tsub"><button class="tb j" id="tdex">📖 엔딩 도감</button><button class="tb j" id="thow">❓ 하는 법</button></div>
+      <p class="trec" id="trec"></p>
+      <p class="tunlock" id="tunlock"></p>
+    </div>
+  </div>
+</div>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px;padding:12px clamp(10px,2vw,20px) 4px}
+.st{display:flex;align-items:center;gap:8px;font-size:15px}
+.st span{width:4.2em;flex:none;color:var(--muted)}
+.st .bar{height:12px}
+.st.food i{background:linear-gradient(#ffd38a,#f0a14a)}.st.mood i{background:linear-gradient(#ffb1d0,#e86a9e)}.st.fav i{background:linear-gradient(#b7a8ff,#7a64e0)}
+.st.low .bar{border-color:var(--red);animation:blink .8s infinite}
+.meritrow{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:14px;color:var(--muted);border-top:1px dashed #5a5c94;padding-top:6px}
+.meritrow b{color:#ffe27a;font-weight:400}
+.meritrow .ok{color:#7ff0d2}.meritrow .no{color:#ffb1a6}
+.meritrow .pchip{margin-left:auto;color:#ffd1e3}
+.aux{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 clamp(10px,2vw,20px) 14px}
+.ab{min-height:44px;padding:4px 16px;border-radius:22px;border:2px solid var(--gold2);background:#24264a;color:#fff;font-size:16px}
+.ab:hover:not(:disabled){border-color:var(--gold);background:#33356a}
+.ab:disabled{opacity:.45;cursor:default}
+.petspr{position:absolute;right:14px;top:12px;z-index:3;width:clamp(44px,6vw,60px);aspect-ratio:1;border-radius:50%;border:3px solid #ff9ac0;background:radial-gradient(circle at 50% 40%,#fff6e0,#f3d9a0);font-size:clamp(24px,3.4vw,34px);line-height:1;display:grid;place-items:center;box-shadow:0 3px 0 #0006;padding:0}
+.petspr i{position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);font-style:normal;font-size:11px;white-space:nowrap;background:#24264aee;color:#ffd1e3;border-radius:8px;padding:0 6px}
+.petspr[hidden]{display:none}
+.toast{position:absolute;left:50%;z-index:6;transform:translateX(-50%);padding:6px 16px;border-radius:14px;background:#24264aee;border:2px solid var(--gold);color:#fff8ea;font-size:clamp(14px,1.9vw,18px);white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;animation:toastA 2.6s forwards;pointer-events:none}
+.toast.bad{border-color:var(--red);background:#5a1a24ee}
+.toast.pet{border-color:#ff9ac0;background:#4a2446ee}
+.toast.up{border-color:#ffe27a;background:#5a4410ee}
+@keyframes toastA{0%{opacity:0;transform:translate(-50%,-8px)}10%{opacity:1;transform:translate(-50%,0)}85%{opacity:1}100%{opacity:0}}
+.redflash::before{content:"";position:absolute;inset:0;z-index:5;background:#d8463a55;animation:rf .6s forwards;pointer-events:none}
+@keyframes rf{to{opacity:0}}
+.acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:10px clamp(10px,2vw,20px) 16px}
+.act{min-height:64px;border-radius:30px;border:3px solid #8a6424;background:linear-gradient(#ffe9a8,#e6b65a);color:#4a2c08;box-shadow:0 4px 0 #6b4a14,inset 0 2px 0 #fff8;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;padding:6px 8px;transition:transform .08s}
+.act.blue{border-color:#1f4e9a;background:linear-gradient(#8fd0ff,#3d8fe6);color:#08264e;box-shadow:0 4px 0 #173c78,inset 0 2px 0 #fff8}
+.act b{font-size:clamp(17px,2.2vw,21px)}.act small{font-size:13px;opacity:.85;text-align:center}
+.act:active{transform:translateY(3px);box-shadow:0 1px 0 #6b4a14}
+.act:disabled{filter:grayscale(.7) brightness(.8);cursor:default}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:0 clamp(10px,2vw,20px) 14px;font-size:14px;color:var(--muted)}
+.foot button{background:none;border:1px solid #5a5c94;border-radius:16px;padding:4px 14px;min-height:36px}
+@media(max-width:600px){.stats{grid-template-columns:1fr;gap:6px}.acts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="stats" aria-label="상태">
+  <div class="st food" id="sFood"><span>포만감</span><div class="bar"><i></i></div></div>
+  <div class="st mood" id="sMood"><span>멘탈</span><div class="bar"><i></i></div></div>
+  <div class="st fav" id="sFav"><span>상관 호감</span><div class="bar"><i></i></div></div>
+  <div class="meritrow" id="meritRow"></div>
+</section>
+<section class="acts" id="acts">
+  <button class="act" data-a="suck"><b class="j">상관께 아부</b><small>대사 고르기 · 호감↑ 멘탈↓</small></button>
+  <button class="act" data-a="work"><b class="j">야근하기</b><small>서류 결재 · 6~20냥 체력↓↓</small></button>
+  <button class="act blue" data-a="sleep"><b class="j">꾸벅꾸벅 졸기</b><small>꾹 눌러 체력↑ · 걸리면 큰일</small></button>
+  <button class="act" data-a="market"><b class="j">시장 순찰</b><small>뇌물? 도둑? · 체력 -8</small></button>
+  <button class="act blue" data-a="eat"><b class="j">국밥 먹기</b><small>메뉴 고르기 · 0~10냥</small></button>
+  <button class="act blue" data-a="cat"><b class="j">펫 교감</b><small>쓰다듬기 · 멘탈↑ 하루 1번</small></button>
+</section>
+<div class="aux" id="aux"><button class="ab j" id="bRank">🏅 승진 현황</button><button class="ab j" id="bPet">🐾 펫 상점</button><button class="ab j" id="bDex">📖 도감</button></div>
+
+<style>
+.pop{position:absolute;inset:0;z-index:8;display:flex;align-items:flex-start;justify-content:center;padding:clamp(8px,2.4vw,24px) 8px;background:#0a0a1e8c;overflow:auto;overscroll-behavior:contain}
+.pop[hidden]{display:none}
+.card{width:min(580px,100%);margin:auto 0;background:linear-gradient(#fffaf0,#f3e6c8);color:#3a2a4a;border:3px solid var(--gold2);border-radius:16px;box-shadow:0 0 0 2px #0006,0 16px 40px #000a;padding:14px clamp(12px,2vw,18px) 16px;position:relative}
+.card.wide{width:min(760px,100%)}
+.card h4{margin:0 0 8px;font-size:clamp(18px,2.4vw,23px);color:#4a2c6a;font-weight:400}
+.card .q{margin:0 0 10px;font-size:clamp(15px,2vw,18px);background:#fff;border:2px solid #d9c9a0;border-radius:12px;padding:8px 12px;line-height:1.5}
+.who{display:inline-block;background:#6b5aa8;color:#fff;border-radius:10px;padding:0 10px;margin-right:8px;font-size:14px}
+.card .note{margin:0 0 8px;font-size:14px;color:#7a5a2a}
+.ch{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;text-align:left;min-height:52px;padding:8px 12px;border-radius:12px;border:2px solid #b89a5a;background:linear-gradient(#fffdf6,#f6e8c4);color:#3a2a4a;box-shadow:0 3px 0 #a8803a66}
+.opt:hover:not(:disabled){border-color:#6b5aa8;background:#fff}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;background:#6b5aa8;color:#fff;display:grid;place-items:center;font-size:15px}
+.opt .tx{display:flex;flex-direction:column}
+.opt .tx b{font-weight:600;font-size:16px}
+.opt small{font-size:13px;color:#6a5a7a}
+.opt.risk{border-color:#d8463a}
+.opt:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;margin-bottom:6px}
+.row b{font-variant-numeric:tabular-nums}
+.tm{height:10px;border-radius:6px;background:#e6dcc4;overflow:hidden;margin:2px 0 10px;border:1px solid #b89a5a}
+.tm i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#d8463a,#e8c06a 35%,#4fd1b0)}
+.big{font-size:clamp(20px,3vw,26px);text-align:center;margin:6px 0}
+.paper{width:100%;min-height:clamp(140px,22vw,190px);border-radius:10px;border:3px solid #b89a5a;background:#fffdf3 repeating-linear-gradient(#fffdf3 0 22px,#efe4c8 22px 23px);color:#3a2a1a;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:clamp(18px,3vw,26px);touch-action:manipulation;overflow:hidden}
+.paper small{font-size:clamp(13px,1.8vw,16px);opacity:.8}
+.paper.rej{border-color:#d8463a;background:#fff0ec repeating-linear-gradient(45deg,#fff0ec 0 14px,#ffe2da 14px 28px);color:#9a1a10}
+.paper.blank{opacity:.5}
+.stamp{position:absolute;right:10%;top:14%;width:clamp(64px,10vw,84px);aspect-ratio:1;border:4px solid #d8463a;color:#d8463a;border-radius:50%;display:grid;place-items:center;transform:rotate(-14deg);font-size:clamp(16px,2.4vw,22px);animation:stampIn .18s ease-out;background:#ffffffaa}
+.stamp.x{border-color:#6a1a8a;color:#6a1a8a}
+@keyframes stampIn{from{transform:scale(2.2) rotate(-14deg);opacity:0}}
+.hold{width:100%;min-height:120px;border-radius:20px;border:3px solid #1f4e9a;background:linear-gradient(#8fd0ff,#3d8fe6);color:#08264e;font-size:clamp(19px,2.6vw,24px);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;box-shadow:0 5px 0 #173c78}
+.hold.on{background:linear-gradient(#4a86c8,#2a5a9a);color:#fff;transform:translateY(4px);box-shadow:0 1px 0 #173c78}
+.boss{padding:10px;border-radius:12px;text-align:center;font-size:clamp(16px,2.2vw,19px);margin-bottom:8px;background:#e8f6ee;border:2px solid #4fa07a}
+.boss.warn{background:#fff3c4;border-color:#e0a020;animation:blink .35s infinite}
+.boss.look{background:#ffe0da;border-color:#d8463a;color:#8a1a10}
+.gauge{height:14px;border-radius:8px;background:#e6dcc4;border:1px solid #4fa07a;overflow:hidden;margin-bottom:8px}
+.gauge i{display:block;height:100%;width:0;background:linear-gradient(#7ff0d2,var(--teal))}
+.clue{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#fff;border:2px dashed #6b5aa8;border-radius:12px;padding:8px 12px;margin-bottom:8px;font-size:clamp(15px,2vw,18px)}
+.sw{display:inline-block;width:22px;height:12px;border-radius:8px 8px 3px 3px;vertical-align:middle;border:1px solid #0005}
+.ppl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pp{min-height:96px;border-radius:12px;border:2px solid #b89a5a;background:#fffdf6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:8px 4px 6px;position:relative;color:#3a2a4a;touch-action:manipulation}
+.pp .hat{width:46px;height:14px;border-radius:14px 14px 4px 4px;border:1px solid #0005}
+.pp .fc{font-size:28px;line-height:1.1}
+.pp .it{position:absolute;right:8px;top:30px;font-size:22px}
+.pp small{font-size:12px;line-height:1.25;text-align:center}
+.pp .k{position:absolute;top:4px;left:7px;font-size:12px;color:#8a7a9a}
+.pp.ok{border-color:#2f8a4a;background:#dff6e5;box-shadow:0 0 0 3px #2f8a4a55}.pp.no{border-color:#d8463a;background:#ffe2dc}
+.catb{display:block;width:100%;aspect-ratio:16/9;max-height:240px;border-radius:12px;border:3px solid #e86a9e;background:#000 url(a/cat.jpg) center/cover;position:relative;touch-action:manipulation;overflow:hidden}
+.heart{position:absolute;font-size:30px;animation:up 1s ease-out forwards;pointer-events:none}
+.hearts{font-size:22px;letter-spacing:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.btns button{min-height:44px;padding:6px 18px;border-radius:22px;border:2px solid #8a6424;background:linear-gradient(#ffe9a8,#e6b65a);color:#4a2c08;box-shadow:0 3px 0 #6b4a14}
+.btns button.sub{background:linear-gradient(#fff,#ece2ff);border-color:#8d78c9;color:#3a2a6a;box-shadow:0 3px 0 #8d78c966}
+.rules{margin:0 0 4px;padding-left:1.2em;font-size:clamp(14px,1.9vw,17px)}
+.rules li{margin:3px 0}
+.rc-head{text-align:center;border-bottom:2px dashed #b89a5a;padding-bottom:8px;margin-bottom:10px}
+.rc-head small{display:block;color:#7a5a2a;font-size:13px;letter-spacing:.1em}
+.rc-top{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.rc-img{width:clamp(96px,22vw,150px);aspect-ratio:4/3;border-radius:10px;border:2px solid var(--gold2);background:#000 center/cover;flex:none}
+.rc-end{font-size:clamp(20px,3vw,26px);color:#4a2c6a}
+.rc-ttl{display:inline-block;margin-top:4px;background:#6b5aa8;color:#fff;border-radius:10px;padding:1px 10px;font-size:15px}
+.rc-sp{margin-top:4px;font-size:14px;color:#8a4a10}
+.rc-quote{margin:6px 0 0;font-size:15px;color:#5a4a6a}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 16px;font-size:14px;background:#fff8;border-radius:10px;padding:8px 12px}
+.grid2 div{display:flex;justify-content:space-between;gap:6px}
+.grid2 b{font-variant-numeric:tabular-nums}
+.newb{margin-top:8px;font-size:14px;color:#b0301a}
+.dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 10px}
+.dx{border:2px solid #b89a5a;border-radius:10px;padding:6px 8px;background:#fff;font-size:13px;line-height:1.35}
+.dx .ic{font-size:22px}
+.dx b{display:block;font-size:15px;color:#4a2c6a}
+.dx.lock{background:#e9e0cc;color:#8a7a6a;border-style:dashed}
+.dx.lock b{color:#8a7a6a}
+.dx .th{width:100%;aspect-ratio:16/8;border-radius:6px;background:#000 center/cover;margin-bottom:4px}
+.dx.lock .th{filter:brightness(0) opacity(.25)}
+.dsec{margin:8px 0 2px;font-size:16px;color:#7a5a2a}
+.recs{font-size:14px}
+.catb.pet{background:radial-gradient(circle at 50% 45%,#fff6e0,#f0d39a 70%,#c9a060);display:grid;place-items:center;font-size:clamp(64px,12vw,110px)}
+.tmpi{position:absolute;right:10px;bottom:8px;font-size:12px;color:#5a3a16;background:#fff9;border-radius:8px;padding:0 8px}
+.pets{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:6px 0}
+.pc{border:2px solid #b89a5a;border-radius:12px;background:#fff;padding:8px 10px;font-size:13px;line-height:1.4;display:flex;flex-direction:column;gap:3px}
+.pc.on{border-color:#ff7aa8;box-shadow:0 0 0 3px #ff9ac055;background:#fff4f8}
+.pc.lock{background:#efe7d6;color:#8a7a6a}
+.pc .top{display:flex;align-items:center;gap:8px}
+.pc .ic{font-size:30px;line-height:1}
+.pc .nm{font-size:16px;color:#4a2c6a}
+.pc .st{margin-left:auto;font-size:12px;border-radius:8px;padding:0 6px;background:#e9e0cc}
+.pc .afb{height:6px;border-radius:4px;background:#eadfca;overflow:hidden}.pc .afb i{display:block;height:100%;background:linear-gradient(90deg,#ff9ac0,#e86a9e)}
+.pc button{margin-top:4px;min-height:40px;border-radius:20px;border:2px solid #8a6424;background:linear-gradient(#ffe9a8,#e6b65a);color:#4a2c08}
+.pc button:disabled{background:#e6dcc4;border-color:#c9b890;color:#8a7a6a;cursor:default}
+.tabs{display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.tabs button{min-height:40px;padding:2px 14px;border-radius:18px;border:2px solid #b89a5a;background:#fff;color:#4a2c6a}
+.tabs button.on{background:#6b5aa8;border-color:#6b5aa8;color:#fff}
+.ladder{display:grid;gap:6px;margin:6px 0}
+.lr{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;border:2px solid #d9c9a0;border-radius:10px;padding:6px 10px;background:#fff;font-size:13px}
+.lr b{font-size:15px;color:#4a2c6a}
+.lr.cur{border-color:#6b5aa8;box-shadow:0 0 0 3px #6b5aa833}
+.lr.got{background:#fff9e6}
+.lr.lock{opacity:.6}
+.pbar{height:12px;border-radius:7px;background:#e6dcc4;border:1px solid #b89a5a;overflow:hidden;margin:2px 0 8px}
+.pbar i{display:block;height:100%;background:linear-gradient(90deg,#a8803a,#ffe27a)}
+.card.promo{border-color:#e8c06a;box-shadow:0 0 0 3px #e8c06a,0 0 40px #ffd76a88,0 16px 40px #000a;text-align:center;animation:promoIn .7s ease-out}
+@keyframes promoIn{0%{transform:scale(.7);opacity:0}60%{transform:scale(1.04);opacity:1}}
+.promo .pimg{height:clamp(90px,16vw,150px);border-radius:10px;background:#000 url(a/palace0.jpg) center 30%/cover;margin-bottom:8px;position:relative}
+.promo .seal{position:absolute;right:14px;bottom:-14px;width:72px;aspect-ratio:1;border-radius:50%;border:4px solid #d8463a;background:#fff8;color:#d8463a;display:grid;place-items:center;font-size:20px;transform:rotate(-12deg);animation:stampIn .25s .35s both}
+.promo .big{font-size:clamp(22px,3.4vw,30px);color:#4a2c6a;margin:6px 0}
+.promo .lines{font-size:15px;text-align:left;background:#fff;border-radius:10px;padding:8px 12px;margin:8px 0}
+.op{font-size:12px;background:none!important;border:1px dashed #a8987a!important;color:#8a7a6a!important;box-shadow:none!important;min-height:32px!important}
+</style>
+<div class="pop" id="pop" hidden><div class="card" id="card" role="dialog" aria-modal="true"></div></div>
+<div class="over" id="over"><div class="dlg" role="dialog" aria-modal="true">
+  <h3>System message</h3>
+  <div class="bd"><span class="warn">⚠️</span><p id="dlgText"></p></div>
+  <div class="bt"><button id="yes">YES</button><button id="no">NO</button></div>
+</div></div>
+</div>
+<div class="foot"><span id="best">최고 기록: 없음</span><span><button id="mute">🔊 소리 켬</button> <button id="reset">처음부터</button> <button id="full">전체 화면</button></span></div>
+</div>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+
+/* ───────── 설정: 수치·확률은 전부 여기서 바꾼다 ───────── */
+const CONFIG={
+  DAYS:5, GOAL:100, SLOTS:['아침','낮','밤'],
+  start:{hp:70,food:60,mood:60,fav:30,money:0},
+  foodPerTurn:9, starveHp:14, nightRest:12, idleMs:8000,
+  suck:{success:{fav:20,mood:-8,hp:-5},fail:{fav:-15,mood:-8,hp:-5},comic:{fav:-8,mood:-10,hp:-10},bonusFav:70,bonusP:.4,bonus:15},
+  work:{time:5000,papers:8,rejects:2,life:900,
+    tiers:[{min:6,r:{money:20,hp:-24,mood:-6,fav:8}},{min:3,r:{money:12,hp:-22,mood:-8,fav:4}},{min:0,r:{money:6,hp:-15,mood:-10,fav:-2}}]},
+  sleep:{time:5000,rate:7,max:35,nightMax:38,warnLead:900,look:1200,caughtMaxHp:15,caught:{fav:-16,mood:-6},mood:5},
+  market:{hp:-8,pBribe:.4,pThief:.4,peace:{fav:5,mood:3},
+    bribe:{amount:35,acceptCatch:.5,okMood:12,caught:{mood:-20,fav:-8},refuse:{fav:10,mood:3},
+      investP:.6,invest:{money:15,fav:8},investFail:{fav:-5},greedyOk:.25,greedy:70,greedyTake:20,greedyCaught:{fav:-15,mood:-20},auditBonus:.2},
+    thief:{time:5000,ok:{money:25,fav:10,mood:6},wrong:{fav:-10,mood:-8}}},
+  menu:[
+    {id:'gukbap',name:'따뜻한 국밥',icon:'🍲',price:6,food:42,mood:6,line:'국밥 한 그릇! 뜨끈하다…'},
+    {id:'big',name:'곱빼기 국밥',icon:'🥘',price:10,food:65,mood:10,line:'곱빼기다!!! 오늘만큼은 내가 부자다!'},
+    {id:'mandu',name:'만두 한 접시',icon:'🥟',price:4,food:24,mood:3,line:'만두 한 접시. 소박하지만 행복하다.'},
+    {id:'sniff',name:'냄새만 맡기',icon:'👃',price:0,food:8,mood:-8,line:'…냄새만 맡고 간다.'}],
+  cat:{time:3000,taps:3,ok:{mood:24,hp:4},meh:{mood:12,hp:2},giftP:.15,gift:10},
+  event:{p:.2,fromDay:2,perDay:1,perGame:3},
+  // v3: 직급 (이름은 게임용 가칭)
+  ranks:[
+    {name:'수습 포쾌',merit:0,fav:0,mult:1,perk:'기본 6행동 · 강아지 입양 가능'},
+    {name:'정식 포쾌',merit:10,fav:40,mult:1.2,perk:'업무 수당 +20%'},
+    {name:'선임 포쾌',merit:30,fav:60,mult:1.4,perk:'업무 수당 +40% · 영물 여우 입양 가능'},
+    {name:'포두',merit:55,fav:75,mult:1.6,perk:'업무 수당 +60% · 백호 입양 가능 · 부하 직원 이벤트'},
+    {name:'총포두',merit:80,fav:85,mult:1.8,perk:'업무 수당 +80% · 최고 직급'}],
+  merit:{work:[10,5,-3],thief:15,wrong:-3,invest:10,refuse:3,bribeCaught:-15,sleepCaught:-5},
+  demoteAt:2,
+  // v3: 펫 (price null = 이벤트로만 획득)
+  petOrder:['cat','dog','fox','tiger'],
+  pets:{
+    cat:{name:'길고양이',icon:'🐈',price:0,rank:0,ok:{mood:24,hp:4},fail:{mood:12,hp:2},passive:'교감 성공 시 15% 확률로 10냥',line:'냥… 너는 수련비 걱정 없어서 좋겠다.'},
+    dog:{name:'강아지',icon:'🐕',vid:'a/dog.mp4',vidNight:'a/dog_night.mp4',img:'a/dog.jpg',price:8,rank:0,ok:{hp:18,mood:10},fail:{hp:8,mood:5},passive:'졸기 들키지 않으면 체력 +4',line:'오늘도 야근인데, 네가 기다려 준다고?'},
+    fox:{name:'영물 여우',icon:'🦊',vid:'a/fox.mp4',vidNight:'a/fox_night.mp4',img:'a/fox.jpg',price:25,rank:2,ok:{mood:18,hp:4},fail:{mood:9,hp:2},passive:'아부 성공 시 호감 +4',line:'상관께는 절대 그 눈빛을 쓰지 마라. 아니, 한 번만 써 봐.'},
+    tiger:{name:'백호',icon:'🐅',vid:'a/tiger.mp4',vidNight:'a/tiger_night.mp4',img:'a/tiger.jpg',price:35,rank:3,ok:{mood:16,hp:8},fail:{mood:8,hp:4},passive:'도둑 검거 시 포상금 +5냥',line:'저기, 도둑만 잡으랬지 상인까지 쫓아가랬냐!'},},
+  aff:{start:10,ok:20,fail:8,walk:2,friend:30,bestie:70,bestieMood:4},
+  petFx:{dogSleep:4,foxFav:4,tigerMoney:5},
+  mode:'exhibition',
+  features:{training:false,longRun:false,house:false} // 10장 선택 확장: 아직 구현 안 함 // 5단계 무공 수련: 아직 구현 안 함. 켜도 관련 엔딩만 도감에 나타남
+};
+
+/* ───────── 소리 ───────── */
+const KEY='geoji-v3-progress',KEY_V2='geoji-v2-progress';
+function blankProgress(){return{v:3,endings:{},specials:{},rec:{rich:null,fastFire:null,work:null},mute:false,discoveredPets:['cat'],highestRank:0,promotions:0}}
+function fixP(d){
+  const b=blankProgress();if(!d||typeof d!=='object')return b;
+  const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+  const num=(x,lo,hi)=>Number.isFinite(+x)?Math.max(lo,Math.min(hi,Math.floor(+x))):lo;
+  const rec=Object.assign({rich:null,fastFire:null,work:null},obj(d.rec));
+  for(const k in rec)if(rec[k]!=null&&!Number.isFinite(+rec[k]))rec[k]=null;
+  const pets=Array.isArray(d.discoveredPets)?d.discoveredPets.filter(id=>CONFIG.pets[id]):[];
+  if(!pets.includes('cat'))pets.unshift('cat');
+  return{v:3,endings:obj(d.endings),specials:obj(d.specials),rec,mute:!!d.mute,discoveredPets:[...new Set(pets)],
+    highestRank:num(d.highestRank,0,CONFIG.ranks.length-1),promotions:num(d.promotions,0,1e6)};
+}
+function loadP(){
+  try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)return fixP(d)}catch(e){}
+  try{const v2=JSON.parse(localStorage.getItem(KEY_V2)||'null');if(v2)return fixP({endings:v2.endings,specials:v2.specials,rec:v2.rec,mute:v2.mute})}catch(e){} // v2 기록은 읽기만 함
+  return blankProgress();
+}
+let P=loadP();
+try{const b=JSON.parse(localStorage.getItem('geoji-best')||'null');if(b&&typeof b.money==='number'&&(P.rec.rich==null||b.money>P.rec.rich))P.rec.rich=b.money}catch(e){}
+function saveP(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+saveP();
+let ac;
+function beep(f=660,d=.08,type='square',v=.05){if(P.mute)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const coin=()=>{beep(988,.07);setTimeout(()=>beep(1319,.12),70)};
+const ouch=()=>beep(220,.18,'sawtooth',.04);
+const growl=()=>{beep(90,.25,'sawtooth',.05);setTimeout(()=>beep(70,.3,'sawtooth',.05),200)};
+const thud=()=>beep(150,.1,'square',.06);
+const alarm=()=>{beep(880,.08);setTimeout(()=>beep(660,.08),110);setTimeout(()=>beep(880,.1),220)};
+
+/* ───────── 타이머: 재시작하면 이전 판 타이머·결과를 전부 무효화 ───────── */
+let RUN=0;const TS=new Set(),IS=new Set(),CLEAN=new Set();
+function later(ms,fn){const r=RUN;const id=setTimeout(()=>{TS.delete(id);if(r===RUN)fn()},ms);TS.add(id);return id}
+function unlater(id){clearTimeout(id);TS.delete(id)}
+function every(ms,fn){const r=RUN;const id=setInterval(()=>{if(r!==RUN){clearInterval(id);IS.delete(id);return}fn()},ms);IS.add(id);return id}
+function unevery(id){clearInterval(id);IS.delete(id)}
+const wait=ms=>new Promise(res=>later(ms,res));
+function cancelAll(){TS.forEach(clearTimeout);TS.clear();IS.forEach(clearInterval);IS.clear();CLEAN.forEach(f=>{try{f()}catch(e){}});CLEAN.clear();closePop();$('over').classList.remove('on')}
+
+/* ───────── 도우미 ───────── */
+const clamp=v=>Math.max(0,Math.min(100,v));
+const rnd=p=>Math.random()<p;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pct=p=>Math.round(p*100)+'%';
+const LAB={hp:'체력',food:'포만감',mood:'멘탈',fav:'호감'};
+function fmt(r){const p=[];if(r.money)p.push((r.money>0?'+':'')+r.money+'냥');for(const k of['hp','food','mood','fav'])if(r[k])p.push(`${LAB[k]} ${r[k]>0?'+':''}${r[k]}`);if(r.merit)p.push(`실적 ${r.merit>0?'+':''}${r.merit}`);return p.join(' · ')}
+const jong=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28!==0};
+const josa=(w,a,b)=>w+(jong(w)?a:b); // josa('신룡','과','와')
+function h(t,a={},...ch){const e=document.createElement(t);for(const k in a){const v=a[k];if(v===false||v==null)continue;if(k==='class')e.className=v;else if(k==='style')e.style.cssText=v;else if(k.startsWith('on'))e[k]=v;else e.setAttribute(k,v===true?'':v)}for(const c of ch.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:String(c))}return e}
+
+/* ───────── 상태 ───────── */
+function fresh(){return{day:1,slot:0,turn:0,...CONFIG.start,phase:'title',
+  counts:{suck:0,suckSuccess:0,work:0,sleep:0,market:0,eat:0,paidEat:0,cat:0,catSuccess:0,caughtThief:0,bribe:0,bribeCaught:0,petCare:0,petCareSuccess:0,promotions:0},
+  flags:{audit:false,mealDiscount:false,rareManual:false,master:false,dragonSaved:false,tigerMet:false},skills:[],eventsSeen:[],eventsToday:0,catDay:0,lastQ:[],
+  rank:0,highestRank:0,merit:0,promotions:0,demotions:0,discipline:0,demotedDay:0,
+  ownedPets:['cat'],activePet:'cat',petAffinity:{cat:0},petSuccess:{},adoptions:0,turnPet:'cat',curAct:'',lastPatrolOk:false,bribeCaughtTurn:false,mode:CONFIG.mode}}
+const PET=id=>CONFIG.pets[id]||CONFIG.pets.cat;
+const rankName=i=>CONFIG.ranks[Math.max(0,Math.min(CONFIG.ranks.length-1,i))].name;
+const getRankMultiplier=()=>CONFIG.ranks[S.rank].mult;
+const affStage=v=>v>=CONFIG.aff.bestie?'단짝':v>=CONFIG.aff.friend?'친구':'낯선 사이';
+let S=fresh();
+
+function faceState(){
+  if(S.hp<=25)return['f-tired','😵'];
+  if(S.food<=25)return['f-hungry','🍚'];
+  if(S.mood<=25)return['f-broken','🌀'];
+  if(S.fav<=25)return['f-nervous','💦'];
+  if(S.money>=70)return['f-happy','✨'];
+  return['',''];
+}
+function render(){
+  const live=S.phase!=='title';
+  $('hpBar').style.width=S.hp+'%';$('hpBox').classList.toggle('low',live&&S.hp<=25);
+  $('money').textContent=S.money;
+  const g=Math.min(100,Math.round(S.money/CONFIG.GOAL*100));
+  $('ggBar').style.width=g+'%';$('gstrip').classList.toggle('done',g>=100);$('goalTx').textContent=`목표 ${CONFIG.GOAL}냥 · ${g}%`;
+  $('coin').classList.toggle('rich',S.money>=70);
+  $('clock').textContent=S.phase==='title'?'포쾌 키우기':(S.phase==='ended'||S.phase==='result')?'게임 종료':`${S.day}일차 · ${CONFIG.SLOTS[S.slot]}`;
+  for(const[k,id]of[['food','sFood'],['mood','sMood'],['fav','sFav']]){const el=$(id);el.querySelector('i').style.width=S[k]+'%';el.classList.toggle('low',live&&S[k]<=25)}
+  const f=$('face');const[fc,fb]=live?faceState():['',''];f.className='face'+(fc?' '+fc:'');f.dataset.b=fb;
+  $('scene').classList.toggle('gloom',live&&S.mood<=25);
+  document.querySelectorAll('.act').forEach(b=>{
+    const k=b.dataset.a;let dis=S.phase!=='idle';
+    if(k==='cat'){const used=S.catDay===S.day&&live,pp=PET(S.activePet);b.querySelector('small').textContent=used?'오늘은 이미 교감했다':`${pp.icon} ${pp.name} · 하루 1번`;dis=dis||used}
+    if(k==='sleep')b.querySelector('small').textContent=S.slot===2&&live?'밤엔 아무도 안 본다 · 체력↑↑':'꾹 눌러 체력↑ · 걸리면 큰일';
+    b.disabled=dis});
+  $('stage').classList.toggle('titling',S.phase==='title');
+  renderRank();renderPet();
+  for(const id of['bRank','bPet','bDex'])$(id).disabled=S.phase!=='idle';
+  showBest();
+}
+function renderRank(){
+  const live=S.phase!=='title';$('rankb').textContent=rankName(S.rank);
+  const row=$('meritRow');row.replaceChildren();if(!live)return;
+  const nx=CONFIG.ranks[S.rank+1],pp=PET(S.activePet),af=S.petAffinity[S.activePet]||0;
+  row.append(h('span',{},'🏅 ',h('b',{class:'j'},rankName(S.rank))));
+  if(nx){row.append(h('span',{},'실적 ',h('span',{class:S.merit>=nx.merit?'ok':'no'},`${S.merit}/${nx.merit}`)),
+    h('span',{},'호감 ',h('span',{class:S.fav>=nx.fav?'ok':'no'},`${S.fav}/${nx.fav}`)),h('span',{},`→ ${nx.name}`))}
+  else row.append(h('span',{},`실적 ${S.merit} · 최고 직급!`));
+  if(S.discipline>0)row.append(h('span',{class:'no'},`⚠️ 징계 ${S.discipline}/${CONFIG.demoteAt}`));
+  row.append(h('span',{class:'pchip'},`${pp.icon} ${pp.name} 💕${af} (${affStage(af)})`));
+}
+function renderPet(){
+  const b=$('petspr'),live=S.phase!=='title';b.hidden=!live;if(!live)return;
+  const pp=PET(S.activePet),af=S.petAffinity[S.activePet]||0;
+  $('petIc').textContent=pp.icon;$('petHt').textContent=affStage(af)==='단짝'?'💕💕💕':affStage(af)==='친구'?'💕💕':'💕';
+  b.title=`${pp.name} · 친밀도 ${af}`;b.disabled=S.phase!=='idle';
+}
+function toast(t,cls=''){const sc=$('scene'),n=sc.querySelectorAll('.toast').length;const d=h('div',{class:'toast j '+cls,style:`top:${10+n*12}%`},t);sc.append(d);setTimeout(()=>d.remove(),2700)}
+function say(t,name='연우혁'){$('say').querySelector('.nm').textContent=name;$('line').textContent=t}
+function float(t,cls='',x=50,y=45){const d=document.createElement('div');d.className='float j '+cls;d.textContent=t;d.style.left=x+'%';d.style.top=y+'%';$('scene').appendChild(d);setTimeout(()=>d.remove(),1700)}
+function shake(){const s=$('scene');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
+
+// 동행 펫이 강아지·여우·백호면 집무실 장면(구석의 고양이)을 그 펫 버전으로: work_day.mp4 → work_day_fox.mp4
+const PET_SCENE_BASE=['a/work_day.mp4','a/work.mp4','a/sleep_day.mp4','a/sleep.mp4','a/office_day.jpg','a/office.jpg'],PET_SCENE_PETS=['dog','fox','tiger'];
+function show(src,{loop=true}={}){
+  if(S&&S.phase!=='title'&&PET_SCENE_PETS.includes(S.activePet)&&PET_SCENE_BASE.includes(src))src=src.replace(/\.(mp4|jpg)$/,`_${S.activePet}.$1`);
+  const v=$('vid'),st=$('still'),r=RUN;
+  if(!src.endsWith('.mp4')){
+    v.oncanplay=v.onended=v.onerror=null;v.pause();v.hidden=true;
+    st.onerror=()=>{st.onerror=null;if(!st.src.endsWith('a/office.jpg'))st.src='a/office.jpg'};
+    st.src=src;st.hidden=false;return Promise.resolve()}
+  return new Promise(res=>{
+    let done=false;const fin=()=>{if(done)return;done=true;if(r===RUN)res()};
+    v.loop=loop;v.hidden=false;
+    v.oncanplay=()=>{v.oncanplay=null;st.hidden=true;v.play().catch(()=>{})};
+    v.onended=()=>{v.onended=null;fin()};
+    v.onerror=()=>{v.onerror=null;v.hidden=true;st.hidden=false;fin()};
+    v.src=src;
+    later(loop?2300:4000,fin);
+  });
+}
+const officeBg=()=>S.slot===2?'a/office.jpg':'a/office_day.jpg';
+const byTime=(day,night)=>S.slot===2?night:day;
+function applyResult(r){
+  if(!r)return;let i=0;
+  if(r.money){const b=S.money;S.money=Math.max(0,S.money+r.money);const d=S.money-b;if(d){float((d>0?'+':'')+d+'냥',d>0?'good':'bad',50,24);d>0?coin():ouch()}}
+  for(const k of['hp','food','mood','fav']){if(!r[k])continue;const b=S[k];S[k]=clamp(S[k]+r[k]);const d=S[k]-b;if(!d)continue;
+    float(`${LAB[k]} ${d>0?'+':''}${d}`,d>0?'':'bad',17+i*22,56);i++}
+  if(r.merit){const b=S.merit;S.merit=Math.max(0,S.merit+r.merit);const d=S.merit-b;if(d)float(`실적 ${d>0?'+':''}${d}`,d>0?'good':'bad',50,40)}
+  render();
+}
+let committed=false,turnRun=-1;
+function commit(r){
+  if(committed||turnRun!==RUN)return;committed=true;closePop();r={...r};
+  applyResult(r);
+}
+// 직급 수당: 결재 수당·정당한 포상금에만
+function payRank(base){const m=Math.floor(base*getRankMultiplier());if(m>base)later(700,()=>toast(`🏅 ${rankName(S.rank)} 수당 ×${getRankMultiplier()} · ${base}냥 → ${m}냥`,'up'));return m}
+function applyDiscipline(){
+  S.discipline++;
+  if(S.discipline>=CONFIG.demoteAt){S.discipline=0;
+    if(S.rank>0){const from=S.rank;S.rank--;S.demotions++;S.demotedDay=S.day;
+      later(1300,()=>{toast(`⬇️ 강등! ${rankName(from)} → ${rankName(S.rank)} (징계 누적)`,'bad');const sc=$('scene');sc.classList.remove('redflash');void sc.offsetWidth;sc.classList.add('redflash');ouch()})}
+    else later(1300,()=>toast('⚠️ 징계 누적! 수습이라 강등은 면했다… (다음은 없다)','bad'))}
+  else later(1300,()=>toast(`⚠️ 징계 ${S.discipline}/${CONFIG.demoteAt} · 한 번 더 걸리면 강등`,'bad'));
+  render();
+}
+function addAffinity(id,n){
+  const b=S.petAffinity[id]||0,a=clamp(b+n);S.petAffinity[id]=a;
+  if(affStage(a)!==affStage(b)){const pp=PET(id);later(400,()=>toast(`${pp.icon} ${josa(pp.name,'과','와')} ${affStage(a)}${affStage(a)==='단짝'?'이':'가'} 되었다! 💕`,'pet'));beep(1200,.08,'sine')}
+  render();
+}
+function discover(id){if(!P.discoveredPets.includes(id)){P.discoveredPets.push(id);saveP()}}
+function grantPet(id,equip=true){
+  if(!CONFIG.pets[id]||S.ownedPets.includes(id))return false;
+  S.ownedPets.push(id);S.petAffinity[id]=CONFIG.aff.start;S.adoptions++;discover(id);if(equip)S.activePet=id;render();return true;
+}
+function buyPet(id,equip){
+  const p=CONFIG.pets[id];
+  if(!p||p.price==null||S.ownedPets.includes(id)||S.rank<p.rank||S.money<p.price||S.phase!=='menu')return false;
+  S.money=Math.max(0,S.money-p.price);grantPet(id,equip);coin();if(equip)show(officeBg());
+  toast(`${p.icon} ${josa(p.name,'을','를')} 입양했다! (-${p.price}냥)`,'pet');return true;
+}
+function equipPet(id){if(!S.ownedPets.includes(id)||S.phase!=='menu')return;S.activePet=id;beep(880,.05);show(officeBg());render()}
+
+/* ───────── 오버레이 ───────── */
+let popKey=null;
+function openPop(build,wide=false){const c=$('card');c.replaceChildren();c.className='card'+(wide?' wide':'');build(c);$('pop').hidden=false;$('pop').scrollTop=0}
+function closePop(){$('pop').hidden=true;$('card').replaceChildren();popKey=null}
+function choose({title,who,line,opts,note}){
+  const r=RUN;
+  return new Promise(res=>{
+    let picked=false;
+    const go=o=>{if(picked||o.disabled||r!==RUN)return;picked=true;beep(587,.05);closePop();res(o.value)};
+    openPop(c=>{
+      c.append(h('h4',{class:'j'},title));
+      if(line)c.append(h('p',{class:'q'},who?h('span',{class:'who j'},who):null,line));
+      if(note)c.append(h('p',{class:'note'},note));
+      const box=h('div',{class:'ch'});
+      opts.forEach((o,i)=>box.append(h('button',{class:'opt'+(o.cls?' '+o.cls:''),disabled:!!o.disabled,onclick:()=>go(o)},
+        h('span',{class:'k j'},i+1),h('span',{class:'tx'},h('b',{},o.label),o.sub?h('small',{},o.sub):null))));
+      c.append(box);
+    });
+    popKey=e=>{if(e.type!=='keydown'||e.repeat)return;const n=parseInt(e.key,10);if(n>=1&&n<=opts.length){e.preventDefault();go(opts[n-1])}};
+  });
+}
+function timerBar(c){const t=h('div',{class:'tm'},h('i'));c.append(t);return p=>{t.firstChild.style.width=Math.max(0,100-p*100)+'%'}}
+
+/* ───────── 미니게임 ───────── */
+// 4.2 서류 결재
+function paperGame(){
+  const W=CONFIG.work;
+  return new Promise(res=>{
+    const rej=new Set();while(rej.size<W.rejects)rej.add(1+Math.floor(Math.random()*(W.papers-1)));
+    const papers=Array.from({length:W.papers},(_,i)=>rej.has(i)?'rej':'ok');
+    let idx=-1,score=0,combo=0,best=0,done=false,stamped=false,lifeT=null,t0=0,iv=null,started=false;
+    let paper,scoreEl,comboEl,setT,msg;
+    openPop(c=>{
+      c.append(h('h4',{class:'j'},'📜 지옥의 서류 결재'));
+      c.append(h('p',{class:'note'},'정상 서류만 눌러서(스페이스) 결재! ⛔ 반려 서류는 건드리지 마세요.'));
+      c.append(h('div',{class:'row'},h('span',{},'점수 ',scoreEl=h('b',{class:'j'},'0')),comboEl=h('span',{class:'j'},''),h('span',{},'최대 8장')));
+      setT=timerBar(c);
+      paper=h('button',{class:'paper blank j',onclick:()=>stampIt()},'준비…');
+      c.append(paper);
+      c.append(msg=h('p',{class:'note',style:'text-align:center;margin:8px 0 0'},'곧 서류가 쏟아집니다!'));
+    });
+    popKey=e=>{if((e.key===' '||e.key==='Enter')){e.preventDefault();if(e.type==='keydown'&&!e.repeat)stampIt()}};
+    const draw=()=>{
+      const k=papers[idx];stamped=false;
+      paper.className='paper j'+(k==='rej'?' rej':'');paper.replaceChildren();
+      if(k==='ok')paper.append(h('span',{},'📜 결재 요청서'),h('small',{},`No.${String(idx+1).padStart(3,'0')} · ✅ 결재하세요`));
+      else paper.append(h('span',{},'⛔ 반려'),h('small',{},'손대지 마시오'));
+    };
+    const next=()=>{if(done)return;if(lifeT)unlater(lifeT);idx++;
+      if(idx>=papers.length)return finish();
+      draw();lifeT=later(W.life,()=>{if(!stamped&&papers[idx]==='ok')combo=0;upd();next()})};
+    const upd=()=>{scoreEl.textContent=score;comboEl.textContent=combo>=2?`🔥 ${combo}콤보!`:''};
+    const stampIt=()=>{
+      if(!started||done||stamped||idx<0||idx>=papers.length)return;stamped=true;
+      if(papers[idx]==='ok'){score++;combo++;best=Math.max(best,combo);thud();paper.append(h('span',{class:'stamp j'},'결재'))}
+      else{score=Math.max(0,score-1);combo=0;ouch();paper.append(h('span',{class:'stamp x j'},'앗!'));msg.textContent='반려 서류에 도장을 찍었다! -1점'}
+      upd();if(lifeT)unlater(lifeT);lifeT=later(200,next);
+    };
+    const finish=()=>{if(done)return;done=true;if(lifeT)unlater(lifeT);if(iv)unevery(iv);setT(1);
+      paper.className='paper j blank';paper.replaceChildren(h('span',{},`결재 끝! ${score}점`));msg.textContent=score>=6?'완벽에 가까운 결재!':score>=3?'그럭저럭 끝냈다.':'…서류 더미에 파묻혔다.';
+      popKey=()=>{};later(800,()=>{res(score)})};
+    later(700,()=>{started=true;t0=performance.now();msg.textContent='';
+      iv=every(50,()=>{const p=(performance.now()-t0)/W.time;setT(p);if(p>=1)finish()});next()});
+  });
+}
+// 4.3 몰래 졸기
+function holdGame(night){
+  const C=CONFIG.sleep,rate=night?C.nightMax/(C.time/1000):C.rate,max=night?C.nightMax:C.max;
+  return new Promise(res=>{
+    let holding=false,held=0,done=false,last=0,t0=0,iv=null,started=false;
+    const looks=[];
+    if(!night){const a=1100+Math.random()*700;looks.push(a);const b=a+C.warnLead+C.look+600+Math.random()*400;if(rnd(.6)&&b+C.warnLead<C.time-300)looks.push(b)}
+    let boss,gauge,gtx,btn,setT;
+    openPop(c=>{
+      c.append(h('h4',{class:'j'},'😪 상관의 눈치'));
+      c.append(h('p',{class:'note'},night?'밤이다. 버튼(스페이스)을 꾹 누르고 있으면 체력이 찬다.':'버튼(스페이스)을 꾹 누르면 체력 회복. ⚠️ 경고가 뜨면 바로 손을 떼세요!'));
+      c.append(boss=h('div',{class:'boss j'},night?'🌙 밤이라 아무도 없다. 마음껏 자자!':'😤 상관: 서류 보는 중…'));
+      c.append(h('div',{class:'row'},h('span',{},'회복한 체력'),gtx=h('b',{class:'j'},'+0')));
+      c.append(gauge=h('div',{class:'gauge'},h('i')));
+      setT=timerBar(c);
+      c.append(btn=h('button',{class:'hold j'},'꾹 누르고 졸기 💤'));
+    });
+    const press=()=>{if(done||!started)return;holding=true;btn.classList.add('on');btn.textContent='Zzz… 쿨쿨…';check()};
+    const release=()=>{holding=false;if(!done&&btn){btn.classList.remove('on');btn.textContent='꾹 누르고 졸기 💤'}};
+    btn.addEventListener('pointerdown',e=>{e.preventDefault();press()});
+    for(const ev of['pointerup','pointercancel','pointerleave'])btn.addEventListener(ev,release);
+    btn.addEventListener('contextmenu',e=>e.preventDefault());
+    const blur=()=>release();window.addEventListener('blur',blur);document.addEventListener('visibilitychange',blur);
+    const unhook=()=>{window.removeEventListener('blur',blur);document.removeEventListener('visibilitychange',blur)};CLEAN.add(unhook);
+    popKey=e=>{if(e.key!==' '&&e.key!=='Enter')return;e.preventDefault();if(e.type==='keydown'){if(!e.repeat)press()}else release()};
+    const stateAt=t=>{for(const a of looks){if(t>=a&&t<a+C.warnLead)return'warn';if(t>=a+C.warnLead&&t<a+C.warnLead+C.look)return'look'}return'work'};
+    let st='work';
+    const gain=()=>Math.min(max,Math.round(held/1000*rate));
+    const check=()=>{if(done||!started)return;const now=performance.now();if(holding)held+=now-last;last=now;
+      const t=now-t0,ns=stateAt(t);
+      if(ns!==st){st=ns;boss.className='boss j'+(st==='work'?'':' '+st);
+        boss.textContent=st==='warn'?'⚠️ 상관이 돌아보려 한다! 손 떼!':st==='look'?'👀 상관이 보고 있다…!':'😤 상관: 다시 서류 보는 중…';if(st==='warn')alarm()}
+      gauge.firstChild.style.width=(gain()/max*100)+'%';gtx.textContent='+'+gain();setT(t/C.time);
+      if(st==='look'&&holding)return finish(true);
+      if(t>=C.time||(night&&gain()>=max))finish(false)};
+    const finish=caught=>{if(done)return;done=true;if(iv)unevery(iv);unhook();CLEAN.delete(unhook);holding=false;
+      btn.classList.remove('on');btn.disabled=true;
+      if(caught){boss.className='boss j look';boss.textContent='💢 연우혁!!! 근무 중에 졸아?!';btn.textContent='들켰다…';ouch()}
+      else{btn.textContent=gain()>0?`잘 잤다! 체력 +${gain()}`:'…한숨도 못 잤다'}
+      popKey=()=>{};later(700,()=>res({gain:gain(),caught}))};
+    later(500,()=>{started=true;t0=last=performance.now();iv=every(40,check)});
+  });
+}
+// 4.4 도둑 찾기
+const HATS=[{n:'빨간 두건',c:'#d8463a'},{n:'파란 두건',c:'#3d6fe6'},{n:'초록 두건',c:'#3aa35a'},{n:'노란 두건',c:'#e6b020'}];
+const ITEMS=[{n:'은자 주머니',i:'💰'},{n:'바구니',i:'🧺'},{n:'생선',i:'🐟'},{n:'호리병',i:'🍶'}];
+const FACES=['🧔','👨','👩','🧓','👵','🧑'];
+function thiefGame(){
+  const T=CONFIG.market.thief;
+  return new Promise(res=>{
+    const n=rnd(.5)?5:6,th=Math.floor(Math.random()*HATS.length),ti=Math.floor(Math.random()*ITEMS.length);
+    const combos=[];for(let a=0;a<HATS.length;a++)for(let b=0;b<ITEMS.length;b++)if(!(a===th&&b===ti))combos.push([a,b]);
+    const sameH=shuffle(combos.filter(x=>x[0]===th)).slice(0,2),sameI=shuffle(combos.filter(x=>x[1]===ti)).slice(0,2),rest=shuffle(combos.filter(x=>x[0]!==th&&x[1]!==ti));
+    const ppl=shuffle([[th,ti,1],...sameH,...sameI,...rest].slice(0,n).map(x=>({h:x[0],it:x[1],thief:!!x[2],f:pick(FACES)})));
+    let done=false,iv=null,t0=0,setT,btns=[],started=false,grid;
+    openPop(c=>{
+      c.append(h('h4',{class:'j'},'🔎 도둑 찾기'));
+      c.append(h('div',{class:'clue'},h('b',{class:'j'},'목격 단서:'),h('span',{class:'sw',style:`background:${HATS[th].c}`}),HATS[th].n,' + ',ITEMS[ti].i,ITEMS[ti].n));
+      setT=timerBar(c);
+      grid=h('div',{class:'ppl'});
+      ppl.forEach((p,i)=>{const b=h('button',{class:'pp',onclick:()=>choose_(i),'aria-label':`${i+1}번: ${HATS[p.h].n}, ${ITEMS[p.it].n}`},
+        h('span',{class:'k'},i+1),h('span',{class:'hat',style:`background:${HATS[p.h].c}`}),h('span',{class:'fc'},p.f),h('span',{class:'it'},ITEMS[p.it].i),h('small',{},HATS[p.h].n,h('br'),ITEMS[p.it].n));btns.push(b);grid.append(b)});
+      c.append(grid);
+      c.append(h('p',{class:'note',style:'text-align:center;margin:8px 0 0'},'단서에 맞는 사람을 눌러라! (숫자키 1~'+n+')'));
+    });
+    popKey=e=>{if(e.type!=='keydown'||e.repeat)return;const k=parseInt(e.key,10);if(k>=1&&k<=n){e.preventDefault();choose_(k-1)}};
+    function choose_(i){if(done||!started)return;finish(ppl[i].thief?'ok':'wrong',i)}
+    function finish(kind,i){if(done)return;done=true;if(iv)unevery(iv);
+      btns.forEach((b,j)=>{b.disabled=true;if(ppl[j].thief)b.classList.add('ok');else if(j===i)b.classList.add('no')});
+      kind==='ok'?coin():ouch();popKey=()=>{};later(900,()=>res(kind))}
+    later(400,()=>{started=true;t0=performance.now();iv=every(50,()=>{const p=(performance.now()-t0)/T.time;setT(p);if(p>=1)finish('timeout',-1)})});
+  });
+}
+// 4.6 고양이 쓰다듬기
+function catGame(id='cat'){
+  const C=CONFIG.cat,pp=PET(id);
+  return new Promise(res=>{
+    let taps=0,done=false,iv=null,t0=0,setT,hearts,cat;
+    openPop(c=>{
+      c.append(h('h4',{class:'j'},id==='cat'?'🐈 무림의 유일한 안식처':`${pp.icon} 펫 교감 · ${pp.name}`));
+      c.append(h('p',{class:'note'},`3초 안에 ${josa(pp.name,'을','를')} ${C.taps}번 쓰다듬어 주세요! (터치·클릭·스페이스)`));
+      c.append(h('div',{class:'row'},hearts=h('span',{class:'hearts'},'🤍'.repeat(C.taps)),h('span',{class:'j'},`친밀도 ${S.petAffinity[id]||0} · ${affStage(S.petAffinity[id]||0)}`)));
+      setT=timerBar(c);
+      c.append(cat=id==='cat'?h('button',{class:'catb','aria-label':'고양이 쓰다듬기',onclick:e=>pet(e)})
+        :pp.img?h('button',{class:'catb',style:`background-image:url(${pp.img});border-color:#e0a040`,'aria-label':pp.name+' 쓰다듬기',onclick:e=>pet(e)})
+        :h('button',{class:'catb pet','aria-label':pp.name+' 쓰다듬기',onclick:e=>pet(e)},pp.icon,h('span',{class:'tmpi'},'임시 아이콘')));
+    });
+    popKey=e=>{if(e.key!==' '&&e.key!=='Enter')return;e.preventDefault();if(e.type==='keydown'&&!e.repeat)pet()};
+    function pet(e){if(done)return;taps++;beep(1046+taps*80,.06,'sine',.06);
+      const r=cat.getBoundingClientRect();const x=e&&e.clientX?e.clientX-r.left:r.width*(.3+Math.random()*.4),y=e&&e.clientY?e.clientY-r.top:r.height*.5;
+      const ht=h('span',{class:'heart',style:`left:${x}px;top:${y}px`},'💗');cat.append(ht);setTimeout(()=>ht.remove(),1000);
+      hearts.textContent='💗'.repeat(Math.min(taps,C.taps))+'🤍'.repeat(Math.max(0,C.taps-taps));
+      if(taps>=C.taps)finish(true)}
+    function finish(ok){if(done)return;done=true;if(iv)unevery(iv);popKey=()=>{};later(ok?700:400,()=>res(ok))}
+    t0=performance.now();iv=every(50,()=>{const p=(performance.now()-t0)/C.time;setT(p);if(p>=1)finish(false)});
+  });
+}
+
+/* ───────── 아부 대사 세트 ───────── */
+const SUCK_Q=[
+  {q:'연우혁, 내가 오늘 살이 좀 찐 것 같지 않나?',ok:'아닙니다! 위엄이 더해지신 것입니다!',bad:'예. 어제보다 조금 찌신 것 같습니다.',comic:'혹시 봉급도 같이 오르는 겁니까?',
+    okR:'허허, 자네 보는 눈이 있구먼!',badR:'…자네, 솔직한 건 좋은데 말이야.',comicR:'봉급 얘기는 꺼내지도 말게!'},
+  {q:'내가 쓴 글씨가 어떤가? 어젯밤 공들여 썼네.',ok:'명필이옵니다! 붓끝에서 용이 승천하옵니다!',bad:'솔직히… 제 글씨가 조금 더 낫습니다.',comic:'글씨보다 내용이… 아, 아닙니다!',
+    okR:'흠흠, 다들 그렇게 말하더군.',badR:'뭐라? 자네 글씨를 한번 보세.',comicR:'내용이 뭐 어쨌다는 건가?!'},
+  {q:'오늘 업무는 누가 더 맡으면 좋겠나?',ok:'소인이 기꺼이 맡겠사옵니다!',bad:'옆자리 왕 포쾌가 한가해 보이던데요.',comic:'나으리께서 직접 하시면 빠르지 않겠습니까?',
+    okR:'역시 자네뿐이야. 아, 서류는 저기 있네.',badR:'남 탓하는 포쾌는 내 딱 질색일세.',comicR:'…지금 나더러 일을 하라고?'},
+  {q:'자네는 왜 포쾌가 되었나?',ok:'나으리 같은 분을 모시고 싶어서이옵니다!',bad:'…녹봉이 따박따박 나와서요.',comic:'수련비가 0냥이라서요. 혹시 좀 빌려주실…?',
+    okR:'허허, 이 사람 참. 듣기 좋구먼.',badR:'따박따박? 요즘 좀 밀리지 않았나?',comicR:'돈 얘기는 퇴근하고 하게!'},
+  {q:'내 무공이 대단하지 않나? 어제 장풍으로 촛불을 껐네.',ok:'나으리 장풍에 관청 지붕이 날아갈까 걱정이옵니다!',bad:'음… 입김으로 끄신 것 아닙니까?',comic:'저랑 한판 붙어 보시겠습니까?',
+    okR:'으하하! 역시 알아보는구먼!',badR:'…자네 오늘 야근이네.',comicR:'자, 자네 지금 하극상인가?'},
+  {q:'어제 회식 때 내가 한 농담, 재미있었나?',ok:'아직도 배가 아파 웃음을 참고 있사옵니다!',bad:'농담… 이셨습니까?',comic:'다시 한번 해 주시면 받아 적겠습니다.',
+    okR:'그렇지? 내가 원래 좀 웃기지.',badR:'…분위기 파악 좀 하게.',comicR:'받아 적어서 뭐 하려고?!'},
+];
+
+/* ───────── 행동 6종 ───────── */
+const ACT={
+  async suck(){
+    S.counts.suck++;show('a/palace.mp4');say('나으리~! 부르셨사옵니까?');await wait(1100);
+    const pool=SUCK_Q.filter(q=>!S.lastQ.includes(q.q));const q=pick(pool.length?pool:SUCK_Q);S.lastQ=[...S.lastQ,q.q].slice(-4);
+    const v=await choose({title:'🙇 사회생활의 달인',who:'상관',line:q.q,note:'상관이 듣고 싶은 말을 골라라!',
+      opts:shuffle([{label:q.ok,value:'success'},{label:q.bad,value:'fail'},{label:q.comic,value:'comic'}])});
+    const C=CONFIG.suck,r={...C[v]};let bonus=false;
+    if(v==='success'){S.counts.suckSuccess++;say(q.okR,'상관');
+      if(S.turnPet==='fox'){r.fav+=CONFIG.petFx.foxFav;later(600,()=>toast(`🦊 여우의 눈웃음 · 호감 +${CONFIG.petFx.foxFav}`,'pet'))}
+      if(clamp(S.fav+r.fav)>=C.bonusFav&&rnd(C.bonusP)){r.money=C.bonus;bonus=true}}
+    else{shake();ouch();say(v==='fail'?q.badR:q.comicR,'상관')}
+    commit(r);await wait(1000);
+    if(bonus)say('허허, 자네 아주 쓸 만하구먼. 옜다, 상여금일세.','상관');
+    else if(v!=='success')say('(속으로) …수련비만 아니었어도.');
+  },
+  async work(){
+    S.counts.work++;show(byTime('a/work_day.mp4','a/work.mp4'));say(S.slot===2?'야근 3일째… 서류가 베개로 보인다.':'오늘도 서류, 서류, 서류…');await wait(600);
+    let score=await paperGame();
+    const ti=CONFIG.work.tiers.findIndex(t=>score>=t.min),t=CONFIG.work.tiers[ti],r={...t.r};
+    r.money=payRank(r.money);r.merit=CONFIG.merit.work[ti];
+    say(score>=6?'결재 완료! 오늘만큼은 내가 결재의 신이다!':score>=3?'…겨우 다 끝냈다. 손목이 시리다.':'반려 서류에 도장을… 내일 혼나겠다.');
+    commit(r);
+  },
+  async sleep(){
+    S.counts.sleep++;const night=S.slot===2;show(night?'a/sleep.mp4':'a/sleep_day.mp4');say(night?'밤이다… 아무도 안 본다. 푹 자자.':'상관 몰래… 살짝만 졸자.');await wait(600);
+    const{gain,caught}=await holdGame(night);const C=CONFIG.sleep;
+    if(caught){shake();say('연우혁!!! 근무 중에 졸아?!','상관');commit({hp:Math.min(gain,C.caughtMaxHp),...C.caught,merit:CONFIG.merit.sleepCaught})}
+    else{const dog=S.turnPet==='dog'&&gain>0?CONFIG.petFx.dogSleep:0;if(dog)later(600,()=>toast(`🐕 강아지가 옆에서 같이 잤다 · 체력 +${dog}`,'pet'));
+      say(gain>=25?'Zzz… (서류 = 베개) 개운하다!':gain>0?'…살짝 눈을 붙였다.':'…결국 한숨도 못 잤다.');commit({hp:gain+dog,mood:C.mood})}
+  },
+  async market(){
+    S.counts.market++;const M=CONFIG.market;show('a/market.mp4');const x=Math.random();
+    if(x<M.pBribe)return bribe();
+    if(x<M.pBribe+M.pThief)return thief();
+    say('오늘 시장은 조용하다. 은행잎만 떨어진다.');await wait(1000);commit({hp:M.hp,...M.peace});
+  },
+  async eat(){
+    S.counts.eat++;show('a/eat.mp4');say('뭘 먹지… 지갑 사정이…');
+    const disc=S.flags.mealDiscount;
+    const opts=CONFIG.menu.map(m=>{const price=m.price&&disc?Math.round(m.price/2):m.price,lack=price-S.money;
+      return{label:`${m.icon} ${m.name} — ${price?price+'냥':'공짜'}${disc&&m.price?' (반값!)':''}`,
+        sub:lack>0?`💸 ${lack}냥 부족`:`포만감 +${m.food} · 멘탈 ${m.mood>0?'+':''}${m.mood}`,disabled:lack>0,value:{m,price}}});
+    const{m,price}=await choose({title:'🍲 국밥집',who:'국밥집',line:'어서 옵쇼, 포쾌 나리! 뭘로 드릴깝쇼?',note:disc?'🎉 할인 쿠폰: 다음 유료 식사 반값!':null,opts});
+    if(price>0){S.counts.paidEat++;if(disc)S.flags.mealDiscount=false}
+    if(m.price===0){show('a/sniff.mp4');say('외상은 안 된다고요, 포쾌 나리.','국밥집');commit({money:0,food:m.food,mood:m.mood});await wait(1000);say(m.line)}
+    else{say(m.line);commit({money:-price,food:m.food,mood:m.mood})}
+  },
+  async cat(){ // 행동 키는 호환을 위해 'cat' 유지, 화면 이름은 '펫 교감'
+    const id=S.turnPet,pp=PET(id),A=CONFIG.aff,C=CONFIG.cat;
+    S.catDay=S.day;S.counts.petCare++;if(id==='cat')S.counts.cat++;
+    show(id==='cat'?byTime('a/cat_day.mp4','a/cat_night.mp4'):pp.vid?byTime(pp.vid,pp.vidNight||pp.vid):officeBg());say(pp.line);await wait(400);
+    const aff0=S.petAffinity[id]||0,ok=await catGame(id),r={...(ok?pp.ok:pp.fail)};
+    if(ok){S.counts.petCareSuccess++;S.petSuccess[id]=(S.petSuccess[id]||0)+1;
+      if(aff0>=A.bestie){r.mood=(r.mood||0)+A.bestieMood;later(600,()=>toast(`💕 단짝 보너스 · 멘탈 +${A.bestieMood}`,'pet'))}
+      if(id==='cat'){S.counts.catSuccess++;const gift=rnd(C.giftP);if(gift)r.money=C.gift;say(gift?'…어? 고양이가 은자를 물어 왔다?!':'고양이가 골골송을 부른다. 마음이 녹는다…')}
+      else say(`${pp.icon} ${josa(pp.name,'이','가')} 기분이 좋아 보인다! 마음이 녹는다…`)}
+    else say(id==='cat'?'고양이가 휙 가 버렸다… 그래도 조금 위로가 됐다.':`${josa(pp.name,'이','가')} 휙 가 버렸다… 그래도 조금 위로가 됐다.`);
+    commit(r);addAffinity(id,ok?A.ok:A.fail);
+  }
+};
+async function bribe(){
+  const M=CONFIG.market,B=M.bribe;
+  say('포쾌 나리, 이건 작은 성의입니다. 모른 척해주시지요…','상인');await wait(1000);
+  const au=S.flags.audit?M.bribe.auditBonus:0,pA=Math.min(1,B.acceptCatch+au),pG=Math.min(1,1-B.greedyOk+au);
+  const v=await choose({title:'💰 뇌물의 유혹',who:'상인',line:`(은자 ${B.amount}냥을 슬쩍 내민다) 모른 척해주시지요…`,
+    note:S.flags.audit?'⚠️ 감사 기간! 뇌물 적발 위험 +20%p':'위험과 보상을 직접 고르세요.',
+    opts:[
+      {label:`${B.amount}냥을 받는다`,sub:`적발 위험 ${pct(pA)} · 성공 +${B.amount}냥 멘탈 +${B.okMood} / 적발 시 0냥 멘탈 -20 호감 -8`,value:'accept'},
+      {label:'정중히 거절한다',sub:'위험 없음 · 호감 +10 · 멘탈 +3',value:'refuse'},
+      {label:'상인을 조사한다',sub:`성공 ${pct(B.investP)} · +15냥 호감 +8 / 실패 호감 -5`,value:'invest'},
+      {label:'더 달라고 한다',sub:`적발 위험 ${pct(pG)} · 성공 +${B.greedy}냥 / 적발 시 소지금 최대 ${B.greedyTake}냥 압수 호감 -15 멘탈 -20`,value:'greedy',cls:'risk'}]});
+  S.flags.audit=false;
+  const hp=M.hp;
+  if(v==='refuse'){say('나는 대환국의 포쾌다. 넣어 두시오.');commit({hp,...B.refuse,merit:CONFIG.merit.refuse});return}
+  if(v==='invest'){
+    if(rnd(B.investP)){S.lastPatrolOk=true;say('이 장부… 수상하군? 밀수 적발! 포상금이다!');commit({hp,...B.invest,money:payRank(B.invest.money),merit:CONFIG.merit.invest})}
+    else{say('…아무것도 안 나왔다. 상인 눈빛이 차갑다.');commit({hp,...B.investFail})}
+    return}
+  S.counts.bribe++;
+  const greedy=v==='greedy';
+  if(rnd(greedy?pG:pA)){
+    S.counts.bribeCaught++;S.bribeCaughtTurn=true;say(greedy?'헤헤… 조금만 더 주시면…':'으… 은자다!!! 수련비 확보?!');
+    await show('a/taken.mp4',{loop:false});shake();
+    const mc=CONFIG.merit.bribeCaught;
+    if(greedy){const take=Math.min(B.greedyTake,S.money);say('뇌물을 더 달라고? 가진 것도 내놔.','동료 포쾌');commit({hp,money:-take,...B.greedyCaught,merit:mc})}
+    else{say('뇌물은 압수다.','동료 포쾌');commit({hp,...B.caught,merit:mc})}
+    applyDiscipline();
+    await wait(1000);say('(내… 내 은자…)');
+  }else{
+    if(greedy){say('헤헤… 70냥이다!!! 아무도 못 봤겠지?');commit({hp,money:B.greedy})}
+    else{say('으… 은자다!!! 수련비 확보?!');commit({hp,money:B.amount,mood:B.okMood})}
+  }
+}
+async function thief(){
+  const M=CONFIG.market,T=M.thief;
+  say('도둑이야!!! 저놈 잡아라!','상인');await wait(900);
+  const kind=await thiefGame();
+  if(kind==='ok'){S.counts.caughtThief++;S.lastPatrolOk=true;say('잡았다! 대환국 포쾌의 눈은 못 속인다!');
+    let money=payRank(T.ok.money);if(S.turnPet==='tiger'){money+=CONFIG.petFx.tigerMoney;later(900,()=>toast(`🐅 백호의 포효 · 포상금 +${CONFIG.petFx.tigerMoney}냥`,'pet'))}
+    commit({hp:M.hp,...T.ok,money,merit:CONFIG.merit.thief})}
+  else if(kind==='wrong'){shake();say('저는 그냥 장 보러 온 사람인데요…?!','억울한 백성');commit({hp:M.hp,...T.wrong,merit:CONFIG.merit.wrong})}
+  else{say('…놓쳤다. 도둑은 바람처럼 사라졌다.');commit({hp:M.hp})}
+}
+
+/* ───────── 5. 돌발 이벤트 ───────── */
+const EVENTS=[
+  {id:'goodmood',title:'상관의 기분이 좋은 날',who:'상관',line:'흠흠~ 오늘 날씨 한번 좋구먼!',opts:[{label:'반갑게 인사한다',r:{fav:10},after:'나으리, 오늘따라 용안이 빛나십니다!'},{label:'조용히 지나간다',r:{}}]},
+  {id:'dinner',title:'갑작스러운 회식',who:'상관',line:'오늘 저녁은 다 같이 회식일세! 빠지는 사람 없지?',opts:[{label:'참석한다',r:{food:25,mood:-10},after:'배는 부른데… 영혼이 빠져나간다.'},{label:'정중히 거절한다',r:{fav:-8},after:'(상관 눈빛이 싸늘하다)'}]},
+  {id:'salary',title:'밀린 월급 지급',who:'관청 서리',line:'연 포쾌, 석 달 밀린 월급… 중 일부일세.',opts:[{label:'감사히 받는다',r:{money:20},after:'월급이… 아직 존재했구나!'}]},
+  {id:'audit',title:'관청 감사',who:'감찰관',line:'이번 주는 감사 기간이다. 뇌물 받다 걸리면 각오해라.',opts:[{label:'(꿀꺽) 알겠습니다',r:{},flag:'audit',sub:'다음 뇌물 선택의 적발 위험 +20%p',after:'…당분간 깨끗하게 살자.'}]},
+  {id:'discount',title:'국밥집 할인',who:'국밥집',line:'포쾌 나리! 이 쿠폰 드릴 테니 또 오십쇼~',opts:[{label:'쿠폰을 받는다',r:{},flag:'mealDiscount',sub:'다음 유료 식사 50% 할인 (1회)',after:'반값 국밥…! 꿈만 같다.'}]},
+  {id:'catgift',title:'고양이의 선물',who:'고양이',line:'냥. (입에 뭔가 반짝이는 걸 물고 왔다)',cond:s=>s.counts.catSuccess>=1,opts:[{label:'고맙게 받는다',r:{money:10},after:'고양이가 나보다 돈을 잘 번다.'}]},
+  {id:'master',title:'무림 고수와의 만남',who:'수상한 노인',line:'젊은이, 기혈이 막혔구먼. 10냥이면 뚫어 주지.',opts:[{label:'10냥을 낸다',cost:10,r:{money:-10,hp:15},flag:'master',after:'…몸이 가볍다! 진짜 고수였나?'},{label:'사양한다',r:{}}]},
+  {id:'dump',title:'동료의 업무 떠넘기기',who:'동료 포쾌',line:'연 포쾌~ 이거 좀 대신 해 줄 수 있지? 10냥 줄게.',opts:[{label:'대신 처리한다',r:{money:10,hp:-10,merit:3},after:'남의 서류까지… 그래도 10냥이다.'},{label:'거절한다',r:{mood:5,fav:-5},after:'처음으로 거절해 봤다. 속이 시원하다.'}]},
+  {id:'call',title:'상관의 갑작스러운 호출',who:'상관',line:'연우혁! 이리 와 보게. 내 얘기 좀 들어 보게나…',opts:[{label:'맞장구치며 칭찬한다',r:{fav:8,mood:-5},after:'(한 시간째 무용담을 듣는 중…)'},{label:'묵묵히 듣는다',r:{}}]},
+  {id:'manual',title:'수상한 비급 상인',who:'비급 상인',line:'천하제일 비급이 단돈 10냥! 진짜일 수도 있고~',opts:[{label:'10냥에 산다',cost:10,r:{money:-10},gamble:true,sub:'-10냥 · 30% 확률로 희귀 비급'},{label:'무시한다',r:{}}]},
+  {id:'urgent',title:'긴급 사건 발생',who:'백성',line:'포쾌 나리! 저쪽 골목에서 싸움이 났어요!',opts:[{label:'달려가 돕는다',r:{money:8,hp:-8,fav:5,merit:8},after:'사건 해결! 사례금도 받았다.'},{label:'못 본 척 지나간다',r:{fav:-5},after:'(뒤통수가 따갑다…)'}]},
+  // v3 연계 이벤트 (w = 조건 충족 시 가중치)
+  {id:'promoParty',title:'승진 축하 회식',who:'동료 포쾌',line:'승진했다며? 오늘 한턱 쏘는 거지?',cond:s=>s.rank>=1,w:2,opts:[{label:'참석한다',cost:6,r:{money:-6,fav:8,food:20},after:'지갑은 가벼워졌지만 배는 부르다.'},{label:'불참한다',r:{fav:-4,mood:5},after:'집에서 쉬는 게 최고다.'}]},
+  {id:'parachute',title:'낙하산 동료',who:'낙하산 동료',line:'제 숙부가 이 관청 높으신 분이거든요~ 잘 부탁해요?',cond:s=>s.day>=2,opts:[{label:'실력으로 경쟁한다',r:{merit:5,hp:-5},after:'실적으로 보여 주마!'},{label:'같이 아부한다',r:{fav:6,mood:-5},after:'(자존심이… 조금 아프다)'}]},
+  {id:'inspect',title:'불시 감찰',who:'감찰관',line:'연 포쾌, 최근 시장에서 뭘 받았다는 소문이 있던데?',cond:s=>s.counts.bribe>=1,w:2,opts:[
+    {label:'자진 신고한다',rf:s=>({money:-Math.min(10,s.money),merit:-5}),sub:'벌금 최대 10냥 · 실적 -5',after:'벌금을 냈다… 그래도 마음은 편하다.'},
+    {label:'숨긴다',chance:{p:.5,ok:{r:{},after:'…무사히 넘어갔다. 심장이 아직도 뛴다.'},fail:{r:{merit:-15},discipline:true,after:'들켰다! 실적이 깎이고 징계를 받았다…'}},sub:'50% 적발 · 적발 시 실적 -15, 징계'}]},
+  {id:'catPapers',title:'고양이의 서류 습격',who:'상관',line:'연우혁! 자네 고양이가 내 결재 서류를 다 뒤엎었네!',cond:s=>s.activePet==='cat',w:2,opts:[{label:'납작 엎드려 사과한다',r:{fav:-4},after:'고양이는 아무렇지 않게 그루밍 중이다.'},{label:'직접 다 정리한다',r:{hp:-6,merit:3},after:'정리하다 보니 일이 하나 끝났다?!'}]},
+  {id:'tigerRescue',title:'백호의 구조',who:'다친 백호',line:'(시장 뒷골목에서 다친 새끼 백호가 낑낑거린다)',cond:s=>s.day>=3&&s.lastPatrolOk&&!s.ownedPets.includes('tiger'),w:4,opts:[
+    {label:'치료비 12냥을 낸다',cost:12,r:{money:-12},adopt:'tiger',sub:'-12냥 · 백호 입양 (직급 무관)',after:'백호가 따라온다! 오늘부터 내 동료다.'},
+    {label:'먹이만 준다',r:{},flag:'tigerMet',sub:'친밀한 만남 기록',after:'백호가 고개를 꾸벅했다.'},{label:'지나간다',r:{}}]},
+  {id:'subordinate',title:'부하 직원의 실수',who:'부하 포쾌',line:'포두님! 제가 맡은 서류를 몽땅 잃어버렸습니다…',cond:s=>s.rank>=3&&s.counts.work>=1,w:2,opts:[{label:'내가 책임진다',r:{hp:-8,merit:4},after:'역시 포두님은 다르다며 부하들이 감동했다.'},{label:'부하에게 떠넘긴다',r:{fav:-8},after:'상관이 그 장면을 봐 버렸다…'}]},
+  {id:'award',title:'관청의 특별 포상',who:'상관',line:'시장 도둑을 잡았다지? 관청에서 포상금이 나왔네.',cond:s=>s.counts.caughtThief>=1,opts:[{label:'감사히 받는다',r:{money:10},after:'도둑 잡은 보람이 있다!'}]},
+];
+async function maybeEvent(){
+  const E=CONFIG.event;
+  if(S.day<E.fromDay||S.eventsToday>=E.perDay||S.eventsSeen.length>=E.perGame||!rnd(E.p))return false;
+  const pool=EVENTS.filter(e=>!S.eventsSeen.includes(e.id)&&(!e.cond||e.cond(S)));if(!pool.length)return false;
+  let tot=pool.reduce((a,e)=>a+(e.w||1),0),x=Math.random()*tot,ev=pool[pool.length-1];
+  for(const e of pool){x-=(e.w||1);if(x<0){ev=e;break}}
+  S.eventsSeen.push(ev.id);S.eventsToday++;S.phase='event';render();alarm();
+  const i=await choose({title:'⚡ 돌발 이벤트 · '+ev.title,who:ev.who,line:ev.line,
+    opts:ev.opts.map((o,i)=>{const lack=(o.cost||0)-S.money;return{label:o.label+(o.cost?` (${o.cost}냥)`:''),sub:lack>0?`💸 ${lack}냥 부족`:(o.sub||fmt(o.rf?o.rf(S):o.r||{})||'변화 없음'),disabled:lack>0,value:i}})});
+  const o=ev.opts[i];let r=o.rf?o.rf(S):{...(o.r||{})},after=o.after,disc=false;
+  if(o.chance){const b=rnd(o.chance.p)?o.chance.ok:o.chance.fail;r={...b.r};after=b.after;disc=!!b.discipline}
+  if(o.flag){S.flags[o.flag]=true;if(o.flag==='tigerMet')discover('tiger')}
+  if(o.gamble){if(rnd(.3)){S.flags.rareManual=true;say('희귀 비급 획득!!! …근데 글씨를 못 읽겠다.')}else say('…펼쳐 보니 그림책이었다.')}
+  else if(after)say(after);
+  applyResult(r);
+  if(o.adopt&&grantPet(o.adopt))later(500,()=>toast(`${PET(o.adopt).icon} ${josa(PET(o.adopt).name,'이','가')} 동행하게 되었다!`,'pet'));
+  if(disc)applyDiscipline();
+  await wait(1100);
+  return check();
+}
+
+/* ───────── 턴 진행 ───────── */
+async function act(k){
+  if(S.phase!=='idle')return;
+  if(k==='cat'&&S.catDay===S.day)return;
+  const r=RUN,nightWork=k==='work'&&S.slot===2;S.phase='action';committed=false;turnRun=RUN;stopIdle();beep(523,.05);
+  S.turnPet=S.activePet;S.curAct=k;S.lastPatrolOk=false;S.bribeCaughtTurn=false; // 이번 턴 동행 펫 고정
+  render();
+  await ACT[k]();
+  if(r!==RUN)return;
+  if(!committed)commit({});
+  if(k!=='cat')addAffinity(S.turnPet,CONFIG.aff.walk);
+  S.turn++;
+  await wait(900);
+  if(await check())return;
+  if(await maybeEvent())return;
+  S.food=clamp(S.food-CONFIG.foodPerTurn);
+  if(S.food===0){S.hp=clamp(S.hp-CONFIG.starveHp);float(`배고파서 체력 -${CONFIG.starveHp}`,'bad',50,18);growl()}
+  else if(S.food<=25)growl();
+  render();
+  if(await check())return;
+  if(S.slot===2){await checkPromotion();if(r!==RUN)return}
+  S.slot++;
+  if(S.slot>2){
+    S.slot=0;S.day++;S.eventsToday=0;
+    if(S.day>CONFIG.DAYS){S.day=CONFIG.DAYS;S.slot=2;return finish()}
+    if(nightWork){
+      say('야근하다 보니… 어? 창밖이 밝다. 벌써 아침?!');await show('a/work_day.mp4',{loop:false});if(r!==RUN)return;
+      S.hp=clamp(S.hp+CONFIG.nightRest);render();
+      say(`${S.day-1}일차 끝. 밤새 일하다 아침을 맞았다… 지금까지 모은 수련비 ${S.money}냥`);
+    }else{
+      S.hp=clamp(S.hp+CONFIG.nightRest);show(officeBg());say(`${S.day-1}일차 끝. 지금까지 모은 수련비 ${S.money}냥… (밤새 조금 쉬었다)`);
+    }
+  }else{show(officeBg());say(idleLine())}
+  S.phase='idle';render();startIdle();
+}
+function idleLine(){
+  if(S.hp<=25)return pick(['눈앞이… 흐릿하다…','다크서클이 턱까지 내려왔다.']);
+  if(S.food<=25)return pick(['나 굶어 죽는 거 아니지?','배에서 천둥소리가 난다.']);
+  if(S.mood<=25)return pick(['설마 또 야근시키려고?','포쾌 그만둘까…']);
+  if(S.fav<=25)return pick(['상관 눈빛이 심상치 않다.','(식은땀) 오늘 잘리는 거 아니겠지…']);
+  if(S.money>=70)return pick(['조금만 더…!','은자 냄새가 난다. 조금만 더!']);
+  return pick(['수련비 100냥만 모으면…!','오늘은 뭘 하지?','은자… 은자가 필요해.']);
+}
+let idleIv=null;
+function startIdle(){stopIdle();idleIv=every(CONFIG.idleMs,()=>{if(S.phase==='idle'&&!popKey)say(idleLine())})}
+function stopIdle(){if(idleIv)unevery(idleIv);idleIv=null}
+
+async function checkPromotion(){
+  const nx=CONFIG.ranks[S.rank+1];
+  if(!nx||S.demotedDay===S.day||S.merit<nx.merit||S.fav<nx.fav)return;
+  const from=S.rank;S.rank++;S.highestRank=Math.max(S.highestRank,S.rank);S.promotions++;S.counts.promotions++;
+  P.highestRank=Math.max(P.highestRank,S.rank);P.promotions++;saveP();
+  S.phase='event';render();const b=$('rankb');b.classList.remove('up');void b.offsetWidth;b.classList.add('up');
+  await promoCard(from,S.rank);
+}
+function promoCard(from,to){
+  const r=RUN;
+  return new Promise(res=>{
+    let done=false;const ok=()=>{if(done||r!==RUN)return;done=true;beep(660,.06);closePop();res()};
+    const newPets=CONFIG.petOrder.filter(id=>CONFIG.pets[id].price!=null&&CONFIG.pets[id].rank===to);
+    openPop(c=>{
+      c.className='card promo';
+      c.append(h('div',{class:'pimg'},h('span',{class:'seal j'},'任命')));
+      c.append(h('h4',{class:'j'},'📜 임명장'));
+      c.append(h('div',{class:'big j'},`${rankName(from)} → ${rankName(to)}`));
+      c.append(h('p',{class:'note'},CONFIG.ranks[to].perk+(newPets.length?` · 새 펫: ${newPets.map(id=>PET(id).icon+PET(id).name).join(', ')}`:'')));
+      c.append(h('div',{class:'lines'},h('div',{},h('span',{class:'who j'},'상관'),`연우혁, 자네 제법이군. 이제 ${rankName(to)}로 임명하지.`),
+        h('div',{style:'margin-top:4px'},h('span',{class:'who j'},'연우혁'),'봉급이… 드디어 오르는 겁니까?!')));
+      c.append(h('div',{class:'btns'},h('button',{class:'j',id:'promoOk',onclick:ok},'확인 (Enter)')));
+    });
+    thud();later(250,coin);
+    popKey=e=>{if(e.type==='keydown'&&!e.repeat&&(e.key==='Enter'||e.key===' '||e.key==='Escape')){e.preventDefault();ok()}};
+    $('promoOk').focus();
+  });
+}
+async function check(){
+  if(S.hp<=0){await show(officeBg());say('…(털썩)');return end('overwork')}
+  if(S.fav<=0){await show('a/palace0.jpg');say('자네, 내일부터 나오지 말게.','상관');return end('fired')}
+  if(S.mood<=0){await show('a/taken1.jpg');say('나 그냥… 산에 들어가서 혼자 수련할래.');return end('runaway')}
+  return false;
+}
+function finish(){
+  if(S.money>=CONFIG.GOAL){show('a/dragon.jpg');say(`수련비 ${S.money}냥 달성! 어? 이 힘은 뭐지?! …진짜 이야기는 "무림 속 공무원으로 살아가는 법"에서!`);return end('awaken')}
+  show('a/taken1.jpg');say(`5일 동안 모은 수련비 ${S.money}냥. 오늘도 거지 포쾌.`);
+  return end(S.money>=70?'close':S.money>=30?'mid':'low');
+}
+
+/* ───────── 7. 엔딩·도감 ───────── */
+const ENDINGS=[
+  {id:'overwork',name:'과로 엔딩',icon:'😵',img:'a/office.jpg',cond:'체력이 0이 되었다',hint:'몸을 너무 혹사하면…',desc:'연우혁이 책상 위에서 기절했다.'},
+  {id:'fired',name:'파면 엔딩',icon:'📜',img:'a/palace0.jpg',cond:'상관 호감도가 0이 되었다',hint:'상관 눈 밖에 나면…',desc:'상관 호감도가 바닥나 관복을 벗었다.'},
+  {id:'runaway',name:'탈주 엔딩',icon:'🏃',img:'a/taken1.jpg',cond:'멘탈이 0이 되었다',hint:'마음이 무너지면…',desc:'멘탈이 무너져 관청을 뛰쳐나갔다.'},
+  {id:'awaken',name:'각성 엔딩',icon:'🐉',img:'a/dragon.jpg',cond:'5일 생존, 100냥 이상',hint:'목표를 이루면…',desc:'진짜 이야기는 "무림 속 공무원으로 살아가는 법"에서.'},
+  {id:'close',name:'아깝다 거지 엔딩',icon:'😭',img:'a/taken1.jpg',cond:'5일 생존, 70~99냥',hint:'거의 다 왔는데…',desc:'목표까지 조금 모자랐다.'},
+  {id:'mid',name:'중거지 엔딩',icon:'🥲',img:'a/taken1.jpg',cond:'5일 생존, 30~69냥',hint:'반쯤 모으면…',desc:'목표의 절반 언저리.'},
+  {id:'low',name:'상거지 엔딩',icon:'🪙',img:'a/taken1.jpg',cond:'5일 생존, 0~29냥',hint:'거의 못 모으면…',desc:'수련비는 여전히 0에 수렴한다.'},
+];
+const EMAP=Object.fromEntries(ENDINGS.map(e=>[e.id,e]));
+// 배열 순서 = 대표 칭호 우선순위
+const SPECIALS=[
+  {id:'chunma',name:'천마 각성',icon:'🔥',cond:'희귀 비급 + 천마신공 수련 + 5일 생존',hint:'수상한 비급과 금지된 무공…',needs:'training',test:(s,sv)=>sv&&s.flags.rareManual&&s.skills.includes('chunma')},
+  {id:'regress',name:'회귀 엔딩',icon:'⏳',cond:'즉시 실패할 때 희귀 비급 보유',hint:'쓰러지는 순간, 품속의 비급이…',needs:'training',test:(s,sv)=>!sv&&s.flags.rareManual},
+  {id:'retire',name:'은퇴한 공무원',icon:'🏡',cond:'200냥 이상으로 5일 생존',hint:'목표의 두 배를 모으면…',test:(s,sv)=>sv&&s.money>=200},
+  {id:'myeong',name:'대환국의 명포쾌',icon:'🏅',cond:'도둑 검거 3회 이상, 5일 생존',hint:'시장의 도둑을 많이 잡으면…',test:(s,sv)=>sv&&s.counts.caughtThief>=3},
+  {id:'abu',name:'전설의 아부꾼',icon:'🙇',cond:'최종 호감 100, 아부 성공 3회 이상, 5일 생존',hint:'상관의 마음을 완전히 사로잡으면…',test:(s,sv)=>sv&&s.fav>=100&&s.counts.suckSuccess>=3},
+  {id:'worknight',name:'야근의 신',icon:'🕯️',cond:'야근 7회 이상, 5일 생존',hint:'관청 등불이 꺼지지 않게…',test:(s,sv)=>sv&&s.counts.work>=7},
+  {id:'tax',name:'세금 도둑',icon:'🦝',cond:'뇌물 수락 3회 이상, 1회 이상 적발',hint:'성의를 너무 자주 받으면…',test:s=>s.counts.bribe>=3&&s.counts.bribeCaught>=1},
+  {id:'catlover',name:'고양이 집사',icon:'🐈',cond:'고양이 교감 성공 5회 이상',hint:'매일 빠짐없이 고양이와…',test:s=>s.counts.catSuccess>=5},
+  {id:'gukbap',name:'국밥 무림맹주',icon:'🍲',cond:'유료 식사 5회 이상',hint:'국밥집 단골이 되면…',test:s=>s.counts.paidEat>=5},
+  {id:'beggar',name:'무림 제일 거지',icon:'🥣',cond:'0냥으로 5일 생존',hint:'끝까지 한 푼도 없이…',test:(s,sv)=>sv&&s.money===0},
+  // v3
+  {id:'fastPromo',name:'초고속 승진의 전설',icon:'🚀',cond:'5일 평가 때 포두 이상',hint:'5일 만에 포두까지…?',test:(s,sv)=>sv&&s.rank>=3},
+  {id:'success',name:'성공한 공무원',icon:'🎖️',cond:'5일 생존, 선임 이상, 100냥 이상, 멘탈 60 이상',hint:'돈도 직급도 멘탈도 챙기면…',test:(s,sv)=>sv&&s.rank>=2&&s.money>=100&&s.mood>=60},
+  {id:'tigerOwner',name:'백호의 주인',icon:'🐅',cond:'백호 입양 후 끝까지 동행',hint:'시장 뒷골목의 작은 울음소리…',test:s=>s.ownedPets.includes('tiger')&&s.activePet==='tiger'},
+  {id:'goodWorker',name:'일 잘하는 포쾌',icon:'📈',cond:'5일 생존, 실적 60 이상, 뇌물 적발 0회',hint:'깨끗하게 실적을 쌓으면…',test:(s,sv)=>sv&&s.merit>=60&&s.counts.bribeCaught===0},
+  {id:'catThanks',name:'은혜 갚은 고양이',icon:'😺',cond:'고양이 친밀도 70 이상, 고양이 교감 성공 3회 이상',hint:'길고양이와 단짝이 되면…',test:s=>(s.petAffinity.cat||0)>=70&&s.counts.catSuccess>=3},
+  {id:'petPoor',name:'펫보다 가난한 주인',icon:'🦴',cond:'5일 생존, 펫 입양 2회 이상, 잔액 10냥 미만',hint:'펫에게 전 재산을…',test:(s,sv)=>sv&&s.adoptions>=2&&s.money<10},
+  {id:'promoFall',name:'승진은 무슨',icon:'📉',cond:'한 판에서 승진 후 강등',hint:'올라갔다가 떨어지면…',test:s=>s.promotions>=1&&s.demotions>=1},
+  {id:'intern',name:'만년 수습 포쾌',icon:'🔰',cond:'한 번도 승진 못 하고 5일 생존',hint:'끝까지 수습이라면…',test:(s,sv)=>sv&&s.highestRank===0},
+];
+const activeSpecials=()=>SPECIALS.filter(x=>!x.needs||CONFIG.features[x.needs]);
+const totalDex=()=>ENDINGS.length+activeSpecials().length;
+const gotDex=()=>ENDINGS.filter(e=>P.endings[e.id]).length+activeSpecials().filter(x=>P.specials[x.id]).length;
+
+function evalTitle(id,s){
+  const c=s.counts,g=s.money>=100?'S':s.money>=70?'A':s.money>=30?'B':'C';
+  const L=[
+    [c.suckSuccess>=3,'아부형 공무원','무공보다 사회생활을 먼저 터득하셨군요.'],
+    [c.caughtThief>=2,'현장형 포쾌','시장 상인들이 당신 이름을 외웠습니다.'],
+    [c.work>=5,'야근형 공무원','관청 등불은 당신 덕에 꺼지지 않습니다.'],
+    [c.bribeCaught>=1,'압수 전문 공무원','압수된 은자들이 당신을 기억합니다.'],
+    [c.bribe>=2,'유연한 청렴형 공무원','청렴의 기준이 조금… 유연하시군요.'],
+    [c.catSuccess>=3,'고양이 전담 포쾌','관청 고양이가 당신만 기다립니다.'],
+    [c.paidEat>=4,'국밥 감별 포쾌','국밥집 사장님이 단골로 모십니다.'],
+    [c.sleep>=4,'근무 중 명상가','졸음도 수련이라 우기셨군요.'],
+  ];
+  const hit=L.find(x=>x[0]);
+  if(hit)return{title:`${g}급 ${hit[1]}`,quote:hit[2]};
+  const D={overwork:['책상과 하나 된 공무원','서류가 베개가 되었습니다.'],fired:['전직 포쾌','관복이 참 잘 어울렸는데…'],runaway:['산으로 간 포쾌','관청보다 산속이 편하셨군요.'],
+    awaken:['각성한 거지 포쾌','…이 힘은 대체 뭐지?'],close:['아까운 거지 포쾌','조금만 더 버텼다면…!'],mid:['평범한 거지 포쾌','오늘도 수련비는 절반에 수렴합니다.'],low:['찐 거지 포쾌','수련비는 여전히 0에 수렴합니다.']};
+  return{title:`${g}급 ${D[id][0]}`,quote:D[id][1]};
+}
+
+let lastResult=null;
+function end(id){
+  S.phase='ended';stopIdle();render();
+  const survived=['awaken','close','mid','low'].includes(id);
+  const sp=activeSpecials().filter(x=>x.test(S,survived));
+  const newly=[];
+  if(!P.endings[id])newly.push(EMAP[id].name);P.endings[id]=(P.endings[id]||0)+1;
+  sp.forEach(x=>{if(!P.specials[x.id])newly.push(x.name);P.specials[x.id]=(P.specials[x.id]||0)+1});
+  const R=P.rec;
+  if(R.rich==null||S.money>R.rich)R.rich=S.money;
+  if(id==='fired'&&(R.fastFire==null||S.turn<R.fastFire))R.fastFire=S.turn;
+  if(R.work==null||S.counts.work>R.work)R.work=S.counts.work;
+  saveP();
+  try{const b=JSON.parse(localStorage.getItem('geoji-best')||'null');if(!b||S.money>b.money)localStorage.setItem('geoji-best',JSON.stringify({money:S.money,day:S.day}))}catch(e){}
+  const snap=JSON.parse(JSON.stringify(S));
+  lastResult={id,survived,sp,fresh:newly,snap,...evalTitle(id,snap)};
+  render();
+  popKey=()=>{};
+  later(1400,()=>id==='overwork'?joke():showResult());
+  return true;
+}
+function joke(){
+  const box=$('dlgText');let step=0;
+  const set=(b,t)=>{box.replaceChildren(h('b',{},b),t)};
+  set("'대환국의 명포쾌'",'게임을 종료하시겠습니까?');
+  $('over').classList.add('on');popKey=()=>{};
+  $('yes').onclick=()=>{beep(440,.06);$('over').classList.remove('on');showResult()};
+  $('no').onclick=()=>{beep(330,.06);if(step===0){step=1;set('종료할 수 없습니다.','연우혁은 이미 기절했습니다.')}else{$('over').classList.remove('on');showResult()}};
+  setTimeout(()=>$('yes').focus(),50);
+}
+function showResult(){
+  const L=lastResult;if(!L)return;const s=L.snap,c=s.counts,E=EMAP[L.id];
+  S.phase='result';render();
+  openPop(card=>{
+    card.append(h('div',{class:'rc-head'},h('small',{},'大桓國 · 捕快 業務 評價書'),h('div',{class:'j',style:'font-size:clamp(18px,2.6vw,22px)'},'대환국 · 포쾌 업무 평가서')));
+    const main=L.sp[0];
+    card.append(h('div',{class:'rc-top'},h('div',{class:'rc-img',style:`background-image:url(${E.img})`}),
+      h('div',{},h('div',{class:'rc-end j'},E.icon+' '+E.name),
+        main?h('div',{class:'rc-sp'},`🏆 대표 업적: ${main.icon} ${main.name}`,L.sp.length>1?h('br'):null,L.sp.length>1?`➕ 추가: ${L.sp.slice(1).map(x=>x.icon+' '+x.name).join(', ')}`:null):null,
+        h('span',{class:'rc-ttl j'},'칭호: '+L.title),h('p',{class:'rc-quote'},'“'+L.quote+'”'),
+        h('p',{class:'rc-quote',style:'font-size:13px'},E.desc))));
+    const g=Math.min(100,Math.round(s.money/CONFIG.GOAL*100));
+    card.append(h('div',{class:'grid2'},
+      h('div',{},'수련비',h('b',{},`${s.money}냥 (${g}%)`)),h('div',{},'생존',h('b',{},`${L.survived?CONFIG.DAYS+'일 완주':s.day+'일차 '+CONFIG.SLOTS[s.slot]} · ${s.turn}턴`)),
+      h('div',{},'체력 / 포만감',h('b',{},`${s.hp} / ${s.food}`)),h('div',{},'멘탈 / 호감',h('b',{},`${s.mood} / ${s.fav}`)),
+      h('div',{},'야근',h('b',{},c.work+'회')),h('div',{},'아부 성공',h('b',{},`${c.suckSuccess}/${c.suck}회`)),
+      h('div',{},'도둑 검거',h('b',{},c.caughtThief+'회')),h('div',{},'뇌물 적발',h('b',{},`${c.bribeCaught}/${c.bribe}회`)),
+      h('div',{},'최종 직급',h('b',{},rankName(s.rank))),h('div',{},'업무 실적',h('b',{},s.merit)),
+      h('div',{},'승진 / 강등',h('b',{},`${s.promotions} / ${s.demotions}회`)),h('div',{},'동행 펫',h('b',{},`${PET(s.activePet).icon} ${PET(s.activePet).name} 💕${s.petAffinity[s.activePet]||0}`)),
+      h('div',{},'펫 입양',h('b',{},s.adoptions+'회')),h('div',{},'펫 교감 성공',h('b',{},`${c.petCareSuccess}/${c.petCare}회`))));
+    if(L.fresh.length)card.append(h('p',{class:'newb j'},'✨ 도감 신규 등록: '+L.fresh.join(', ')));
+    card.append(h('div',{class:'btns'},
+      h('button',{class:'j',onclick:()=>{beep(784,.08);start()}},'1 · 다시 하기'),
+      h('button',{class:'j sub',onclick:()=>openDex('result')},`2 · 도감 (${gotDex()}/${totalDex()})`),
+      h('button',{class:'j sub',onclick:()=>toTitle()},'3 · 타이틀로')));
+  });
+  popKey=e=>{if(e.type!=='keydown'||e.repeat)return;if(e.key==='1'){beep(784,.08);start()}else if(e.key==='2')openDex('result');else if(e.key==='3')toTitle()};
+  setTimeout(()=>{const b=$('card').querySelector('button');b&&b.focus()},50);
+}
+function openDex(from,tab='end'){
+  let armed=false,armT=null;
+  if(from==='game'){S.phase='menu';stopIdle();render()}
+  const build=()=>openPop(c=>{
+    c.append(h('h4',{class:'j'},'📖 도감'));
+    const tb=(id,label)=>h('button',{class:tab===id?'on j':'j',onclick:()=>{tab=id;beep(587,.04);build()}},label);
+    c.append(h('div',{class:'tabs'},tb('end',`엔딩 ${gotDex()}/${totalDex()}`),tb('pet',`펫 ${P.discoveredPets.length}/${CONFIG.petOrder.length}`),tb('rank',`직급 ${P.highestRank+1}/${CONFIG.ranks.length}`)));
+    if(tab==='pet'){
+      c.append(h('p',{class:'note'},'이 기기에서 만난 펫이에요. 실제 입양과 능력은 그 판에서만 유지돼요.'));
+      c.append(h('div',{class:'dex'},CONFIG.petOrder.map(id=>{const p=CONFIG.pets[id],got=P.discoveredPets.includes(id);
+        return h('div',{class:'dx'+(got?'':' lock')},got?[h('span',{class:'ic'},p.icon),h('b',{class:'j'},p.name),p.passive,h('br'),p.price==null?'특별 획득':`${p.price?p.price+'냥':'무료'} · ${rankName(p.rank)}부터`]
+          :[h('span',{class:'ic'},'❔'),h('b',{class:'j'},'???'),p.price==null?'힌트: 깊은 정을 나눈 자에게만 나타난다':`힌트: ${rankName(p.rank)}부터 입양 가능`])})));
+      c.append(h('div',{class:'btns'},h('button',{class:'j',onclick:back},'닫기')));return}
+    if(tab==='rank'){
+      c.append(h('p',{class:'note'},`이 기기 최고 직급: ${rankName(P.highestRank)} · 누적 승진 ${P.promotions}회`));
+      c.append(h('div',{class:'ladder'},CONFIG.ranks.map((rk,i)=>h('div',{class:'lr'+(i<=P.highestRank?' got':' lock')},h('span',{class:'ic'},i<=P.highestRank?'🏅':'🔒'),
+        h('div',{},h('b',{class:'j'},rk.name),h('br'),i?`실적 ${rk.merit} · 호감 ${rk.fav} 이상`:'시작 직급'),h('small',{},rk.perk)))));
+      c.append(h('div',{class:'btns'},h('button',{class:'j',onclick:back},'닫기')));return}
+    c.append(h('div',{class:'dsec j'},'기본 엔딩'));
+    c.append(h('div',{class:'dex'},ENDINGS.map(e=>{const got=P.endings[e.id];
+      return h('div',{class:'dx'+(got?'':' lock')},h('div',{class:'th',style:`background-image:url(${e.img})`}),
+        got?[h('b',{class:'j'},e.icon+' '+e.name),e.cond]:[h('b',{class:'j'},'❔ ???'),'힌트: '+e.hint])})));
+    c.append(h('div',{class:'dsec j'},'특수 엔딩'));
+    c.append(h('div',{class:'dex'},activeSpecials().map(x=>{const got=P.specials[x.id];
+      return h('div',{class:'dx'+(got?'':' lock')},got?[h('span',{class:'ic'},x.icon),h('b',{class:'j'},x.name),x.cond]:[h('span',{class:'ic'},'❔'),h('b',{class:'j'},'???'),'힌트: '+x.hint])})));
+    const R=P.rec;
+    c.append(h('div',{class:'dsec j'},'이 기기의 기록'));
+    c.append(h('div',{class:'grid2 recs'},
+      h('div',{},'💰 최고 부자',h('b',{},R.rich==null?'-':R.rich+'냥')),h('div',{},'📜 최단 파면',h('b',{},R.fastFire==null?'-':R.fastFire+'턴')),
+      h('div',{},'🕯️ 최다 야근',h('b',{},R.work==null?'-':R.work+'회')),h('div',{},'📖 엔딩 수집',h('b',{},`${gotDex()}/${totalDex()}`))));
+    const opBtn=h('button',{class:'op',onclick:()=>{
+      if(!armed){armed=true;opBtn.textContent='정말 지울까요? 3초 안에 한 번 더 누르기';armT=later(3000,()=>{armed=false;opBtn.textContent='기록 초기화 (운영자)'});return}
+      if(armT)unlater(armT);const m=P.mute;P=blankProgress();P.mute=m;saveP();build()}},'기록 초기화 (운영자)');
+    c.append(h('div',{class:'btns'},h('button',{class:'j',onclick:back},'닫기'),opBtn));
+  },true);
+  const back=()=>{beep(440,.05);if(from==='result')showResult();else if(from==='game'){closePop();S.phase='idle';render();startIdle()}else{closePop();$('tstart').focus()}};
+  build();
+  popKey=e=>{if(e.type==='keydown'&&e.key==='Escape'){e.preventDefault();back()}};
+}
+
+/* ───────── v3: 펫 상점·승진 현황 (턴 소모 없음) ───────── */
+function openMenu(){if(S.phase!=='idle')return false;S.phase='menu';stopIdle();render();return true}
+function closeMenu(){closePop();if(S.phase==='menu'){S.phase='idle';render();startIdle()}}
+function openPetShop(){
+  if(S.phase!=='menu'&&!openMenu())return;
+  const keys=e=>{if(e.type==='keydown'&&e.key==='Escape'){e.preventDefault();closeMenu()}};
+  const build=()=>{draw();popKey=keys;const f=$('card').querySelector('.pc button:not(:disabled)')||$('shopClose');f&&f.focus()};
+  const draw=()=>openPop(c=>{
+    const ap=PET(S.activePet);
+    c.append(h('h4',{class:'j'},`🐾 펫 상점 · 동행 중: ${ap.icon} ${ap.name}`));
+    c.append(h('p',{class:'note'},`입양·교체는 턴을 쓰지 않아요. 입양비는 수련비에서 빠져요(지금 ${S.money}냥). 동행 펫 한 마리만 효과가 있어요.`));
+    c.append(h('div',{class:'pets'},CONFIG.petOrder.map(id=>{
+      const p=CONFIG.pets[id],own=S.ownedPets.includes(id),on=S.activePet===id,af=S.petAffinity[id]||0;
+      const locked=!own&&(p.price==null||S.rank<p.rank),lack=!own&&p.price!=null?p.price-S.money:0;
+      let btn;
+      if(on)btn=h('button',{class:'j',disabled:true},'동행 중');
+      else if(own)btn=h('button',{class:'j',onclick:()=>{equipPet(id);toast(`${p.icon} ${josa(p.name,'과','와')} 함께 다닌다!`,'pet');build()}},'동행하기');
+      else if(S.rank<p.rank)btn=h('button',{class:'j',disabled:true},`🔒 ${rankName(p.rank)} 이상`);
+      else if(lack>0)btn=h('button',{class:'j',disabled:true},`💸 ${lack}냥 부족`);
+      else btn=h('button',{class:'j',onclick:()=>confirmAdopt(id)},`입양 · ${p.price}냥`);
+      return h('div',{class:'pc'+(on?' on':'')+(locked?' lock':'')},
+        h('div',{class:'top'},h('span',{class:'ic'},p.icon),h('b',{class:'nm j'},p.name),h('span',{class:'st'},own?(on?'동행 중':'보유'):p.price==null?'이벤트':p.price?`${p.price}냥`:'무료')),
+        h('div',{},`교감 성공 ${fmt(p.ok)} / 실패 ${fmt(p.fail)}`),
+        h('div',{},'✨ '+p.passive),
+        own?[h('div',{class:'afb'},h('i',{style:`width:${af}%`})),h('small',{},`친밀도 ${af} · ${affStage(af)}`)]:h('small',{},`${rankName(p.rank)}부터 입양 가능`),
+        btn)})));
+    c.append(h('div',{class:'btns'},h('button',{class:'j',id:'shopClose',onclick:()=>{beep(440,.05);closeMenu()}},'닫기 (Esc)')));
+  },true);
+  const confirmAdopt=id=>{const p=CONFIG.pets[id];
+    openPop(c=>{
+      c.append(h('h4',{class:'j'},`${p.icon} ${josa(p.name,'을','를')} 입양할까요?`));
+      c.append(h('p',{class:'q'},`입양비 ${p.price}냥 · 남는 수련비 ${S.money-p.price}냥 (목표 100냥)`));
+      c.append(h('p',{class:'note'},'✨ '+p.passive));
+      c.append(h('div',{class:'ch'},
+        h('button',{class:'opt',onclick:()=>{buyPet(id,true);build()}},h('span',{class:'k j'},1),h('span',{class:'tx'},h('b',{},'입양하고 바로 동행'))),
+        h('button',{class:'opt',onclick:()=>{buyPet(id,false);build()}},h('span',{class:'k j'},2),h('span',{class:'tx'},h('b',{},'입양만 하기'),h('small',{},'지금 펫과 계속 다닌다'))),
+        h('button',{class:'opt',onclick:()=>{beep(440,.05);build()}},h('span',{class:'k j'},3),h('span',{class:'tx'},h('b',{},'취소')))));
+    });
+    popKey=e=>{if(e.type!=='keydown'||e.repeat)return;if(e.key==='1'){buyPet(id,true);build()}else if(e.key==='2'){buyPet(id,false);build()}else if(e.key==='3'||e.key==='Escape'){build()}};
+  };
+  build();
+}
+function openRank(){
+  if(!openMenu())return;
+  const nx=CONFIG.ranks[S.rank+1];
+  openPop(c=>{
+    c.append(h('h4',{class:'j'},`🏅 승진 현황 · ${rankName(S.rank)}`));
+    if(nx){
+      c.append(h('p',{class:'note'},`다음 직급: ${nx.name} — 하루가 끝날 때(밤 행동 뒤) 두 조건을 모두 채우면 승진해요.`));
+      c.append(h('div',{class:'row'},h('span',{},'업무 실적'),h('b',{},`${S.merit} / ${nx.merit}`)),h('div',{class:'pbar'},h('i',{style:`width:${Math.min(100,S.merit/nx.merit*100)}%`})));
+      c.append(h('div',{class:'row'},h('span',{},'상관 호감'),h('b',{},`${S.fav} / ${nx.fav}`)),h('div',{class:'pbar'},h('i',{style:`width:${Math.min(100,S.fav/nx.fav*100)}%`})));
+      if(S.demotedDay===S.day)c.append(h('p',{class:'note'},'⚠️ 오늘 강등되어서 오늘은 승진 심사가 없어요.'));
+    }else c.append(h('p',{class:'note'},'최고 직급이에요! 업무 실적을 계속 쌓아 보세요.'));
+    c.append(h('p',{class:'note'},`징계 ${S.discipline}/${CONFIG.demoteAt} (뇌물 적발 시 +1, 2가 되면 강등) · 실적 얻는 법: 결재 6점↑ +10, 도둑 검거 +15, 밀수 적발 +10, 뇌물 거절 +3`));
+    c.append(h('div',{class:'ladder'},CONFIG.ranks.map((rk,i)=>h('div',{class:'lr'+(i===S.rank?' cur':i<S.rank?' got':' lock')},h('span',{},i<S.rank?'✅':i===S.rank?'👉':'🔒'),
+      h('div',{},h('b',{class:'j'},rk.name),h('br'),i?`실적 ${rk.merit} · 호감 ${rk.fav}`:'시작'),h('small',{},rk.perk)))));
+    c.append(h('div',{class:'btns'},h('button',{class:'j',id:'rankClose',onclick:()=>{beep(440,.05);closeMenu()}},'닫기 (Esc)')));
+  },true);
+  popKey=e=>{if(e.type==='keydown'&&e.key==='Escape'){e.preventDefault();closeMenu()}};
+  $('rankClose').focus();
+}
+
+/* ───────── 시작·리셋 ───────── */
+/* ───────── 메인화면 배경: 게임 장면이 돌아가고, 엔딩을 모으면 장면이 늘어난다 ───────── */
+const TBG_BASE=[{src:'a/work.mp4',cap:'오늘도 야근 중…'},{src:'a/palace.mp4',cap:'상관께 아부하는 중…'},{src:'a/market.mp4',cap:'시장 순찰 중…'},{src:'a/eat.mp4',cap:'국밥 먹는 중… 뜨끈하다'},{src:'a/sleep_day.mp4',cap:'몰래 조는 중… Zzz'},{src:'a/cat_day.mp4',cap:'고양이랑 노는 중…'}];
+const TBG_END=[{ids:['awaken'],src:'a/dragon.jpg',cap:'🐉 해금 장면 · 각성 엔딩'},{ids:['overwork'],src:'a/office.jpg',cap:'😵 해금 장면 · 과로 엔딩'},
+  {ids:['fired'],src:'a/palace0.jpg',cap:'📜 해금 장면 · 파면 엔딩'},{ids:['runaway','close','mid','low'],src:'a/taken1.jpg',cap:'🥲 해금 장면 · 오늘도 거지 포쾌'}];
+let tbgList=[],tbgI=0,tbgFront=0,tbgTok=0;
+const TBG_STILL=2600;
+function tbgNext(){if(S.phase!=='title')return;tbgI=(tbgI+1)%tbgList.length;tbgShow(tbgI)}
+function tbgBuild(){
+  const un=TBG_END.filter(e=>e.ids.some(id=>P.endings[id])).map(e=>({...e,end:true}));
+  const aw=un.find(e=>e.ids[0]==='awaken'),rest=un.filter(e=>e!==aw),out=[];
+  if(aw)out.push(aw);
+  TBG_BASE.forEach((b,i)=>{out.push(b);if(rest[i])out.push(rest[i])});
+  return out;
+}
+function tbgShow(i){
+  const it=tbgList[i],L=[$('tl0'),$('tl1')],back=L[1-tbgFront],front=L[tbgFront],tok=++tbgTok;
+  const adv=()=>{if(tok===tbgTok)tbgNext()};
+  back.replaceChildren();
+  let el;
+  if(it.src.endsWith('.mp4')){el=document.createElement('video');el.muted=true;el.defaultMuted=true;el.loop=false;el.onended=adv;later(7000,adv);el.playsInline=true;el.setAttribute('playsinline','');el.preload='auto';el.src=it.src;
+    el.onerror=()=>{el.remove();back.append(h('img',{src:'a/office.jpg',alt:''}));later(TBG_STILL,adv)}}
+  else{el=h('img',{src:it.src,alt:''});later(TBG_STILL,adv)}
+  back.append(el);if(el.play)el.play().catch(()=>{});
+  void back.offsetWidth;back.classList.add('on');front.classList.remove('on');tbgFront=1-tbgFront;
+  setTimeout(()=>{if(!front.classList.contains('on')){front.querySelectorAll('video').forEach(v=>v.pause());front.replaceChildren()}},1300);
+  const cap=$('tcap');cap.textContent=it.cap;cap.classList.toggle('end',!!it.end);
+  $('tdots').replaceChildren(...tbgList.map((x,j)=>h('i',{class:(x.end?'e':'')+(j===i?' on':'')})));
+}
+function tbgStart(){
+  tbgList=tbgBuild();tbgI=0;
+  const got=tbgList.filter(x=>x.end).length;
+  $('tunlock').textContent=got<TBG_END.length?`🔓 메인화면 장면 ${TBG_BASE.length+got}/${TBG_BASE.length+TBG_END.length} · 엔딩을 모으면 장면이 늘어나요`:'🏆 메인화면 장면을 모두 모았다!';
+  tbgShow(0);
+}
+function tbgStop(){document.querySelectorAll('.tl video').forEach(v=>v.pause())}
+function showBest(){const t=`최고 기록: ${P.rec.rich==null?'없음':P.rec.rich+'냥'} · 도감 ${gotDex()}/${totalDex()}`;$('best').textContent=t;$('trec').textContent=t}
+function rulesList(){return h('ul',{class:'rules'},
+  h('li',{},h('b',{},'5일 동안'),' 아침·낮·밤에 행동을 하나씩 고른다. (총 15번)'),
+  h('li',{},'5일이 끝날 때 ',h('b',{},'수련비 100냥'),'이 있으면 각성!'),
+  h('li',{},h('b',{},'체력·멘탈·상관 호감'),' 중 하나라도 0이 되면 바로 끝.'),
+  h('li',{},'행동할 때마다 배가 고파진다. ',h('b',{},'포만감이 0'),'이면 체력이 깎인다.'),
+  h('li',{},'행동마다 ',h('b',{},'미니게임'),'! 터치·클릭, 키보드는 1~6과 스페이스.'),
+  h('li',{},'가끔 ',h('b',{},'돌발 이벤트'),'가 터진다. 엔딩을 모아 도감을 채워 보자.'),
+  h('li',{},h('b',{},'업무 실적·상관 호감'),'이 쌓이면 하루 끝에 승진! 은자로 ',h('b',{},'펫'),'을 입양할 수 있다. (턴 소모 없음)'))}
+function howTo(){
+  const close=()=>{beep(440,.05);closePop();$('tstart').focus()};
+  openPop(c=>{c.append(h('h4',{class:'j'},'❓ 하는 법'),rulesList(),h('div',{class:'btns'},h('button',{class:'j',id:'howClose',onclick:close},'알겠다!')))});
+  popKey=e=>{if(e.type==='keydown'&&e.key==='Escape'){e.preventDefault();close()}};
+  $('howClose').focus();
+}
+function start(){
+  RUN++;cancelAll();tbgStop();S=fresh();S.phase='intro';lastResult=null;
+  $('title').hidden=true;show('a/office_day.jpg');say('수련비가… 0냥이다. 5일 안에 100냥을 모아야 해!');render();
+  openPop(c=>{
+    c.append(h('h4',{class:'j'},'📜 포쾌 생존 수칙'));
+    c.append(rulesList());
+    c.append(h('div',{class:'btns'},h('button',{class:'j',id:'go',onclick:()=>{if(S.phase!=='intro')return;beep(784,.08);closePop();S.phase='idle';render();startIdle()}},'출근하기!')));
+  });
+  popKey=()=>{};
+  $('go').focus();
+}
+function toTitle(){
+  RUN++;cancelAll();S=fresh();lastResult=null;$('title').hidden=false;show('a/office.jpg');say('수련비가… 0냥이다.');render();$('tstart').focus();tbgStart();
+}
+
+document.querySelectorAll('.act').forEach(b=>b.onclick=()=>act(b.dataset.a));
+$('tstart').onclick=()=>{beep(784,.08);start()};
+$('tdex').onclick=()=>{beep(587,.05);openDex('title')};
+$('title').onclick=e=>{if(!e.target.closest('button')){beep(784,.08);start()}};
+$('thow').onclick=()=>{beep(587,.05);howTo()};
+$('reset').onclick=()=>toTitle();
+$('bRank').onclick=()=>{beep(587,.05);openRank()};
+$('bPet').onclick=()=>{beep(587,.05);openPetShop()};
+$('petspr').onclick=()=>{beep(587,.05);openPetShop()};
+$('bDex').onclick=()=>{if(S.phase!=='idle')return;beep(587,.05);openDex('game')};
+$('mute').onclick=()=>{P.mute=!P.mute;saveP();$('mute').textContent=P.mute?'🔇 소리 끔':'🔊 소리 켬';if(!P.mute)beep(660,.06)};
+$('mute').textContent=P.mute?'🔇 소리 끔':'🔊 소리 켬';
+$('full').onclick=()=>{const m=$('machine');try{(document.fullscreenElement?document.exitFullscreen():m.requestFullscreen()).catch(()=>{})}catch(e){}};
+document.addEventListener('keydown',e=>{
+  if(popKey){popKey(e);return}
+  if(e.repeat||S.phase!=='idle'||e.ctrlKey||e.metaKey||e.altKey)return;
+  const i='123456'.indexOf(e.key);if(i>=0){const b=document.querySelectorAll('.act')[i];if(b&&!b.disabled){e.preventDefault();b.click()}}
+});
+document.addEventListener('keyup',e=>{if(popKey)popKey(e)});
+['palace','work','work_day','sleep','sleep_day','market','taken','eat','sniff','cat_day','cat_night','dog','fox','tiger','work_day_dog','work_dog','sleep_day_dog','sleep_dog','fox_night','tiger_night','dog_night'].forEach(n=>{const l=document.createElement('link');l.rel='prefetch';l.href=`a/${n}.mp4`;document.head.appendChild(l)});
+S=fresh();render();tbgStart();
+window.__geoji={get S(){return S},CONFIG,get P(){return P},tbgStart,render:()=>render()}; // 테스트·운영용
+}
+</script>
+</body>
+</html>
